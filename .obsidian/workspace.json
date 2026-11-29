@@ -8,35 +8,20 @@
         "type": "tabs",
         "children": [
           {
-            "id": "a3ec600eb5f98e44",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Sys Design/Beginners.md",
-                "mode": "preview",
-                "source": true
-              },
-              "icon": "lucide-file",
-              "title": "Beginners"
-            }
-          },
-          {
             "id": "a96504618f299398",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "How-to-Build-Your-Own-LLM/Lecture 1 - Building LLMs from scratch - Series introduction/1.Series-Introduction.md",
+                "file": "How-to-Build-Your-Own-LLM/Lecture 2 - Large Language Models (LLM) Basics/2.LLM-Basics.md",
                 "mode": "preview",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "1.Series-Introduction"
+              "title": "2.LLM-Basics"
             }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -95,7 +80,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 603.2000122070312
+    "width": 223.1999969482422
   },
   "right": {
     "id": "a93dce0b73208406",
@@ -213,10 +198,11 @@
   },
   "active": "a96504618f299398",
   "lastOpenFiles": [
+    "How-to-Build-Your-Own-LLM/Lecture 1 - Building LLMs from scratch - Series introduction/1.Series-Introduction.md",
+    "Sys Design/Beginners.md",
     "Backend-engineering/3-Protocol/3-IP-Protocol/3-IP-Protocol.md",
     "Backend-engineering/3-Protocol/3-IP-Protocol/images/ipv4-packet-header.svg",
     "Backend-engineering/3-Protocol/3-IP-Protocol/images/ip-fragmentation.png",
-    "Sys Design/Beginners.md",
     "Backend-engineering/3-Protocol/2-OSI-Model/1-OSI-Model.md",
     "Backend-engineering/3-Protocol/3-IP-Protocol",
     "Backend-engineering/2-Communication-patterns/7-Communication-patterns/8.Sidecar-Pattern.md",
