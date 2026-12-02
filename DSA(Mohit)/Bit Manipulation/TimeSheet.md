@@ -1,15 +1,16 @@
 ```dataviewjs
-const file = dv.page("Questions");
-dv.table(
-  ["Sr No.", "Question", "Source", "URL"],
-  file.questions.map((q, index) => {
-    return [
-      index + 1,
-      q.question,
-      q.source,
-      q.url ? `[Link](${q.url})` : "",
-    ];
-  })
-);
-```
+const raw = await dv.io.load("DSA(Mohit)/Bit Manipulation/Questions.md");
+const rows = raw
+  .split(/\r?\n/)
+  .filter(line => /^\|\s*\d+\s*\|/.test(line))
+  .map(line =>
+    line
+      .split("|")
+      .slice(1, -1)
+      .map(cell => cell.trim())
+  );
 
+const solved = rows.filter(r => r[1] === "✅" || /^\[x\]$/i.test(r[1])).length;
+dv.paragraph(`**Progress:** ${solved} / ${rows.length} solved`);
+dv.table(["Sr No.", "Status", "Question", "Source", "URL"], rows);
+```

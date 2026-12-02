@@ -118,7 +118,7 @@ x % 2 === 0;               // even check
 > [!warning] Watch Out for These 7 JS Traps
 > 1. **`.sort()` without a comparator sorts lexicographically (as strings):** `[10, 9, 1, 100].sort()` gives `[1, 10, 100, 9]`. Always pass `(a, b) => a - b`.
 > 2. **`arr1 === arr2` compares references, not values.**
-> 3. **`==` performs type coercion** (`0 == ""` is `true`). Always use `===` and `!==`.
+> 3. **<code>==</code> performs type coercion** (`0 == ""` is `true`). Always use <code>===</code> and `!==`.
 > 4. **`forEach`, `map`, and `filter` cannot be stopped early** with `break` or `continue`.
 > 5. **`for...in` on arrays yields string keys (`"0"`, `"1"`)** and can pick up inherited properties — avoid it on arrays.
 > 6. **`[...grid]` only shallow-copies the outer array.** Inner rows still share references unless you use `grid.map(r => [...r])`.
