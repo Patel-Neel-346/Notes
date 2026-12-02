@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.What-Are-Transformers.md",
+                "file": "Backend-engineering/3-Protocol/3-IP-Protocol/3-IP-Protocol.md",
                 "mode": "preview",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "4.What-Are-Transformers"
+              "title": "3-IP-Protocol"
             }
           }
         ]
@@ -199,10 +199,10 @@
   "active": "a96504618f299398",
   "lastOpenFiles": [
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.1.Attention-Is-All-You-Need-QKV.md",
+    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.What-Are-Transformers.md",
     "How-to-Build-Your-Own-LLM/Lecture 1 - Building LLMs from scratch - Series introduction/images/transformer-architecture.png",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images/original-transformer-architecture.jpg",
     "How-to-Build-Your-Own-LLM/Lecture 1 - Building LLMs from scratch - Series introduction/images/eliza-conversation.png",
-    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.What-Are-Transformers.md",
     "How-to-Build-Your-Own-LLM/Lecture 3 - Pretraining LLMs vs Finetuning LLMs/3.Pretraining-vs-Finetuning.md",
     "How-to-Build-Your-Own-LLM/Lecture 2 - Large Language Models (LLM) Basics/2.LLM-Basics.md",
     "How-to-Build-Your-Own-LLM/Lecture 1 - Building LLMs from scratch - Series introduction/1.Series-Introduction.md",
