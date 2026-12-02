@@ -1,16 +1,11 @@
 ```dataviewjs
-const raw = await dv.io.load("DSA(Mohit)/Recursion/Questions.md");
-const rows = raw
-  .split(/\r?\n/)
-  .filter(line => /^\|\s*\d+\s*\|/.test(line))
-  .map(line =>
-    line
-      .split("|")
-      .slice(1, -1)
-      .map(cell => cell.trim())
-  );
-
-const solved = rows.filter(r => r[1] === "✅" || /^\[x\]$/i.test(r[1])).length;
-dv.paragraph(`**Progress:** ${solved} / ${rows.length} solved`);
-dv.table(["Sr No.", "Status", "Question", "Source", "URL"], rows);
+const page = dv.page("DSA(Mohit)/Recursion/Questions");
+if (!page) {
+  dv.paragraph("Indexing Questions.md...");
+} else {
+  const tasks = page.file.tasks;
+  const solved = tasks.where(t => t.completed).length;
+  dv.paragraph(`**Progress:** ${solved} / ${tasks.length} solved`);
+  dv.taskList(tasks, false);
+}
 ```
