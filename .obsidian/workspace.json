@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.1.Attention-Is-All-You-Need-QKV.md",
-                "mode": "preview",
+                "file": "Backend-engineering/Streams Node.js.md",
+                "mode": "source",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "4.1.Attention-Is-All-You-Need-QKV"
+              "title": "Streams Node.js"
             }
           }
         ]
@@ -80,7 +80,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 223.1999969482422
+    "width": 547
   },
   "right": {
     "id": "a93dce0b73208406",
@@ -198,8 +198,25 @@
   },
   "active": "a96504618f299398",
   "lastOpenFiles": [
-    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.What-Are-Transformers.md",
+    "Backend-engineering/3-Protocol/2-OSI-Model/1-OSI-Model.md",
+    "Backend-engineering/3-Protocol/2-OSI-Model/images/osi-mnemonic-sausage-pizza.jpg",
+    "Backend-engineering/3-Protocol/2-OSI-Model/images/osi-pdu-protocol-data-units.jpg",
+    "Backend-engineering/3-Protocol/2-OSI-Model/images/osi-vs-tcpip-bytebytego.jpg",
+    "Backend-engineering/3-Protocol/2-OSI-Model/images/layer2-datalink.jpg",
+    "Backend-engineering/3-Protocol/3-IP-Protocol/3-IP-Protocol.md",
+    "Backend-engineering/3-Protocol/1-Protocol-and-Properties/1.Protocols-and-Properties.md",
+    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/8.Sidecar-Pattern.md",
+    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/7.Stateless-vs-Stateful.md",
+    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/6.Multiplexing-Demultiplexing.md",
+    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/5.Pub-Sub-Pattern.md",
+    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/4.Server-Sent-Events.md",
+    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/3.Long-Polling.md",
+    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/2.Short-Polling.md",
+    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/1.Push-Model.md",
+    "Backend-engineering/2-Communication-patterns/3-Serialization-Formats/1.Serialization-Formats.md",
+    "Backend-engineering/2-Communication-patterns/2-Async-and-Sync-Execution/1.Async-Sync-Execution.md",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.1.Attention-Is-All-You-Need-QKV.md",
+    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.What-Are-Transformers.md",
     "How-to-Build-Your-Own-LLM/Lecture 5 - How Does GPT-3 Really Work/5.How-GPT-3-Works.md",
     "DSA(NeelPatel)/HashMap/HashMap.md",
     "DSA(NeelPatel)/Loops/Questions.md",
@@ -210,15 +227,6 @@
     "Notes-Yug/1-JS-Fundamentals/9.Interview Questions.md",
     "Notes-Yug/6-Additionals/LLM-GPT.md",
     "Notes-Yug/6-Additionals/Topics.md",
-    "Notes-Yug/4-Database/Topics.md",
-    "Notes-Yug/3-Frontend/Topics.md",
-    "Notes-Yug/2-Node-JS/Architecture.md",
-    "Notes-Yug/2-Node-JS/Topics.md",
-    "Notes-Yug/1-JS-Fundamentals/5.Closures.md",
-    "Notes-Yug/1-JS-Fundamentals/4.setTimeOut.md",
-    "Notes-Yug/1-JS-Fundamentals/3.Block.md",
-    "Notes-Yug/1-JS-Fundamentals/2.Additional.md",
-    "Notes-Yug/1-JS-Fundamentals/1.Starter.md",
     "Notes-Yug/5-Interview-Prep",
     "Notes-Yug/6-Additionals",
     "Notes-Yug/4-Database",
@@ -231,17 +239,8 @@
     "Notes-Yug/1-JS-Fundamentals/images/Pasted image 20261125120302.png",
     "Notes-Yug/1-JS-Fundamentals/images/Pasted image 20261123125044.png",
     "Notes-Yug/1-JS-Fundamentals/images/Pasted image 20261123124342.png",
-    "Notes-Yug/1-JS-Fundamentals/images/Pasted image 20261123124329.png",
-    "Notes-Yug/1-JS-Fundamentals/images/Pasted image 20261123122212.png",
-    "Notes-Yug/1-JS-Fundamentals/images/Pasted image 20261123122113.png",
-    "Notes-Yug/1-JS-Fundamentals/images/Pasted image 20261123122049.png",
     "Notes-Yug/1-JS-Fundamentals/images",
-    "Notes-Yug/1-JS-Fundamentals/8.map() filter() reduce().md",
-    "Notes-Yug/1-JS-Fundamentals/7.EventLoop.md",
-    "Notes-Yug/1-JS-Fundamentals/6.Functions.md",
     "Notes-Yug/1-JS-Fundamentals",
-    "Notes-Yug/Node JS/Topics.md",
-    "Notes-Yug/Node JS/Architecture.md",
     "Notes-Yug/Node JS",
     "Notes-Yug/LLM-GPT.txt",
     "Untitled.canvas",
