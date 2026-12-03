@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "DSA(NeelPatel)/Loops/Loops.md",
+                "file": "DSA(NeelPatel)/HashMap/HashMap.md",
                 "mode": "preview",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "Loops"
+              "title": "HashMap"
             }
           }
         ]
@@ -198,6 +198,7 @@
   },
   "active": "a96504618f299398",
   "lastOpenFiles": [
+    "DSA(NeelPatel)/Loops/Loops.md",
     "DSA(NeelPatel)/JS for DSA.md",
     "DSA(NeelPatel)/Time&Space_Complexity.md",
     "Notes-Yug/3-Frontend/Topics.md",
@@ -236,7 +237,6 @@
     "Backend-engineering/2-Communication-patterns/7-Communication-patterns/6.Multiplexing-Demultiplexing.md",
     "Backend-engineering/2-Communication-patterns/7-Communication-patterns/5.Pub-Sub-Pattern.md",
     "Backend-engineering/2-Communication-patterns/7-Communication-patterns/4.Server-Sent-Events.md",
-    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/3.Long-Polling.md",
     "Notes-Yug/5-Interview-Prep",
     "Notes-Yug/6-Additionals",
     "Notes-Yug/4-Database",
