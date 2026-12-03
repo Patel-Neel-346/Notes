@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Notes-Yug/5-Interview-Prep/MERN + GenAI Interview Prep Guide (1 Year Experience).md",
+                "file": "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.1.Attention-Is-All-You-Need-QKV.md",
                 "mode": "preview",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "MERN + GenAI Interview Prep Guide (1 Year Experience)"
+              "title": "4.1.Attention-Is-All-You-Need-QKV"
             }
           }
         ]
@@ -198,8 +198,16 @@
   },
   "active": "a96504618f299398",
   "lastOpenFiles": [
-    "Notes-Yug/1-JS-Fundamentals/9.Interview Questions.md",
+    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.What-Are-Transformers.md",
+    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.1.Attention-Is-All-You-Need-QKV.md",
+    "How-to-Build-Your-Own-LLM/Lecture 5 - How Does GPT-3 Really Work/5.How-GPT-3-Works.md",
+    "DSA(NeelPatel)/HashMap/HashMap.md",
+    "DSA(NeelPatel)/Loops/Questions.md",
+    "DSA(NeelPatel)/Loops/Loops.md",
+    "DSA(NeelPatel)/Time&Space_Complexity.md",
+    "DSA(NeelPatel)/JS for DSA.md",
     "Notes-Yug/5-Interview-Prep/MERN + GenAI Interview Prep Guide (1 Year Experience).md",
+    "Notes-Yug/1-JS-Fundamentals/9.Interview Questions.md",
     "Notes-Yug/6-Additionals/LLM-GPT.md",
     "Notes-Yug/6-Additionals/Topics.md",
     "Notes-Yug/4-Database/Topics.md",
@@ -211,7 +219,6 @@
     "Notes-Yug/1-JS-Fundamentals/3.Block.md",
     "Notes-Yug/1-JS-Fundamentals/2.Additional.md",
     "Notes-Yug/1-JS-Fundamentals/1.Starter.md",
-    "How-to-Build-Your-Own-LLM/Lecture 5 - How Does GPT-3 Really Work/5.How-GPT-3-Works.md",
     "Notes-Yug/5-Interview-Prep",
     "Notes-Yug/6-Additionals",
     "Notes-Yug/4-Database",
@@ -236,14 +243,7 @@
     "Notes-Yug/Node JS/Topics.md",
     "Notes-Yug/Node JS/Architecture.md",
     "Notes-Yug/Node JS",
-    "Notes-Yug/MERN + GenAI Interview Prep Guide (1 Year Experience).md",
     "Notes-Yug/LLM-GPT.txt",
-    "Notes-Yug/JS Fundamentals/Notes/9.Interview Questions.md",
-    "Notes-Yug/JS Fundamentals/Notes/8.map() filter() reduce().md",
-    "Notes-Yug/JS Fundamentals/Notes/7.EventLoop.md",
-    "Notes-Yug/JS Fundamentals/Notes/6.Functions.md",
-    "Notes-Yug/JS Fundamentals/Notes/5.Closures.md",
-    "Notes-Yug/JS Fundamentals/Notes/4.setTimeOut.md",
     "Untitled.canvas",
     "Untitled 2.canvas",
     "Untitled 1.canvas"
