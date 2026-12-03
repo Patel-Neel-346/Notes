@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Backend-engineering/Streams Node.js.md",
-                "mode": "source",
+                "file": "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/6.Stages-of-Building-LLMs.md",
+                "mode": "preview",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "Streams Node.js"
+              "title": "6.Stages-of-Building-LLMs"
             }
           }
         ]
@@ -198,6 +198,7 @@
   },
   "active": "a96504618f299398",
   "lastOpenFiles": [
+    "Backend-engineering/Streams Node.js.md",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/6.Stages-of-Building-LLMs.md",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images/stage3-finetuning.jpg",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images/stage2-pretraining.jpg",
@@ -234,7 +235,6 @@
     "Notes-Yug/5-Interview-Prep/MERN + GenAI Interview Prep Guide (1 Year Experience).md",
     "Notes-Yug/1-JS-Fundamentals/9.Interview Questions.md",
     "Notes-Yug/6-Additionals/LLM-GPT.md",
-    "Notes-Yug/6-Additionals/Topics.md",
     "Notes-Yug/5-Interview-Prep",
     "Notes-Yug/6-Additionals",
     "Notes-Yug/4-Database",
