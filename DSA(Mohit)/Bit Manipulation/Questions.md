@@ -1,30 +1,21 @@
 ---
-questions:
-  - question: "Swap two numbers using XOR"
-    source: "Bit Manipulation Trick"
-    url: ""
-
-  - question: "Check if Ith bit is set or not"
-    source: "Bit Manipulation Trick"
-    url: ""
-
-  - question: "Set the Ith bit"
-    source: "Bit Manipulation Trick"
-    url: ""
-
-  - question: "Clear the Ith bit"
-    source: "Bit Manipulation Trick"
-    url: ""
-
-  - question: "Toggle the Ith bit"
-    source: "Bit Manipulation Trick"
-    url: ""
-
-  - question: "Remove the last set bit"
-    source: "Bit Manipulation Trick"
-    url: ""
-
-  - question: "Check if the number is power of 2"
-    source: "Bit Manipulation Trick"
-    url: ""
+topic: "Bit Manipulation"
+tags:
+  - dsa
+  - bit-manipulation
+type: question-bank
+status: active
 ---
+
+# Bit Manipulation — Practice Questions
+
+> [!tip] How to Use
+> Click any checkbox to mark a problem solved (`- [ ]` → `- [x]`). Progress syncs automatically to [[DSA(Mohit)/Bit Manipulation/TimeSheet|Bit Manipulation TimeSheet]].
+
+- [ ] **1. Swap two numbers using XOR** — `Bit Manipulation Trick`
+- [ ] **2. Check if Ith bit is set or not** — `Bit Manipulation Trick`
+- [ ] **3. Set the Ith bit** — `Bit Manipulation Trick`
+- [ ] **4. Clear the Ith bit** — `Bit Manipulation Trick`
+- [ ] **5. Toggle the Ith bit** — `Bit Manipulation Trick`
+- [ ] **6. Remove the last set bit** — `Bit Manipulation Trick`
+- [ ] **7. Check if the number is power of 2** — `Bit Manipulation Trick`

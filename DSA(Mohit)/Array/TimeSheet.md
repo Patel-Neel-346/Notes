@@ -1,14 +1,11 @@
 ```dataviewjs
-const file = dv.page("Questions");
-dv.table(
-  ["Sr No.", "Question", "Source", "URL"],
-  file.questions.map((q, index) => {
-    return [
-      index + 1,
-      q.question,
-      q.source,
-      q.url ? `[Link](${q.url})` : "",
-    ];
-  })
-);
+const page = dv.page("DSA(Mohit)/Array/Questions");
+if (!page) {
+  dv.paragraph("Indexing Questions.md...");
+} else {
+  const tasks = page.file.tasks;
+  const solved = tasks.where(t => t.completed).length;
+  dv.paragraph(`**Progress:** ${solved} / ${tasks.length} solved`);
+  dv.taskList(tasks, false);
+}
 ```

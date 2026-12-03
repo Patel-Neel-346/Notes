@@ -1,82 +1,34 @@
 ---
-questions:
-  - question: "Fibonacci sequence"
-    source: "Recursion Practice"
-    url: ""
-
-  - question: "Print all items of the array"
-    source: "Recursion Practice"
-    url: ""
-
-  - question: "Sum of all elements"
-    source: "Recursion Practice"
-    url: ""
-
-  - question: "Find smallest element in array"
-    source: "Recursion Practice"
-    url: ""
-
-  - question: "Linear search"
-    source: "GeeksforGeeks"
-    url: "https://www.geeksforgeeks.org/problems/search-an-element-in-an-array-1587115621/1"
-
-  - question: "Binary Search"
-    source: "GeeksforGeeks"
-    url: "https://www.geeksforgeeks.org/problems/who-will-win-1587115621/1"
-
-  - question: "Sort an array using recursion"
-    source: "Recursion Practice"
-    url: ""
-
-  - question: "Check if string is palindrome"
-    source: "Recursion Practice"
-    url: ""
-
-  - question: "Count Vowels in a string"
-    source: "Recursion Practice"
-    url: ""
-
-  - question: "Print all subsequences in an array"
-    source: "LeetCode"
-    url: "https://leetcode.com/problems/subsets/description/"
-
-  - question: "Generate all parentheses"
-    source: "LeetCode"
-    url: "https://leetcode.com/problems/generate-parentheses/description/"
-
-  - question: "Print all subsequences in a string"
-    source: "Recursion Practice"
-    url: ""
-
-  - question: "Subset sum"
-    source: "Recursion Practice"
-    url: ""
-
-  - question: "Target sum"
-    source: "GeeksforGeeks"
-    url: "https://www.geeksforgeeks.org/problems/subset-sum-problem-1611555638/1"
-
-  - question: "Perfect sum"
-    source: "GeeksforGeeks"
-    url: "https://www.geeksforgeeks.org/problems/perfect-sum-problem5633/1"
-
-  - question: "Target sum with repetition"
-    source: "Recursion Practice"
-    url: ""
-
-  - question: "Permutation"
-    source: "Recursion Practice"
-    url: ""
-
-  - question: "Permutation 2"
-    source: "Recursion Practice"
-    url: ""
-
-  - question: "Rat in a maze"
-    source: "Recursion Practice"
-    url: ""
-
-  - question: "N Queens"
-    source: "LeetCode"
-    url: "https://leetcode.com/problems/n-queens/"
+topic: "Recursion"
+tags:
+  - dsa
+  - recursion
+type: question-bank
+status: active
 ---
+
+# Recursion — Practice Questions
+
+> [!tip] How to Use
+> Click any checkbox to mark a problem solved (`- [ ]` → `- [x]`). Progress syncs automatically to [[DSA(Mohit)/Recursion/TimeSheet|Recursion TimeSheet]].
+
+- [ ] **1. Fibonacci sequence** — `Recursion Practice`
+- [ ] **2. Print all items of the array** — `Recursion Practice`
+- [ ] **3. Sum of all elements** — `Recursion Practice`
+- [ ] **4. Find smallest element in array** — `Recursion Practice`
+- [ ] **5. Linear search** — `GeeksforGeeks` · [Link](https://www.geeksforgeeks.org/problems/search-an-element-in-an-array-1587115621/1)
+- [ ] **6. Binary Search** — `GeeksforGeeks` · [Link](https://www.geeksforgeeks.org/problems/who-will-win-1587115621/1)
+- [ ] **7. Sort an array using recursion** — `Recursion Practice`
+- [ ] **8. Check if string is palindrome** — `Recursion Practice`
+- [ ] **9. Count Vowels in a string** — `Recursion Practice`
+- [ ] **10. Print all subsequences in an array** — `LeetCode` · [Link](https://leetcode.com/problems/subsets/description/)
+- [ ] **11. Generate all parentheses** — `LeetCode` · [Link](https://leetcode.com/problems/generate-parentheses/description/)
+- [ ] **12. Print all subsequences in a string** — `Recursion Practice`
+- [ ] **13. Subset sum** — `Recursion Practice`
+- [ ] **14. Target sum** — `GeeksforGeeks` · [Link](https://www.geeksforgeeks.org/problems/subset-sum-problem-1611555638/1)
+- [ ] **15. Perfect sum** — `GeeksforGeeks` · [Link](https://www.geeksforgeeks.org/problems/perfect-sum-problem5633/1)
+- [ ] **16. Target sum with repetition** — `Recursion Practice`
+- [ ] **17. Permutation** — `Recursion Practice`
+- [ ] **18. Permutation 2** — `Recursion Practice`
+- [ ] **19. Rat in a maze** — `Recursion Practice`
+- [ ] **20. N Queens** — `LeetCode` · [Link](https://leetcode.com/problems/n-queens/)
