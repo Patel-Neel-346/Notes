@@ -11,14 +11,14 @@
             "id": "a96504618f299398",
             "type": "leaf",
             "state": {
-              "type": "pdf",
+              "type": "markdown",
               "state": {
-                "file": "How-to-Build-Your-Own-LLM/Book(Build a Large Language Model)/_OceanofPDF.com_Build_a_Large_Language_Model_From_Scratch_-_Sebastian_Raschka.pdf",
-                "page": 1,
-                "zoom": 1
+                "file": "How-to-Build-Your-Own-LLM/0.LLM-and-AI-Agents-Roadmap.md",
+                "mode": "preview",
+                "source": true
               },
-              "icon": "lucide-file-text",
-              "title": "_OceanofPDF.com_Build_a_Large_Language_Model_From_Scratch_-_Sebastian_Raschka"
+              "icon": "lucide-file",
+              "title": "0.LLM-and-AI-Agents-Roadmap"
             }
           }
         ]
@@ -198,8 +198,9 @@
   },
   "active": "a96504618f299398",
   "lastOpenFiles": [
-    "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/6.Stages-of-Building-LLMs.md",
     "How-to-Build-Your-Own-LLM/Book(Build a Large Language Model)/_OceanofPDF.com_Build_a_Large_Language_Model_From_Scratch_-_Sebastian_Raschka.pdf",
+    "How-to-Build-Your-Own-LLM/0.LLM-and-AI-Agents-Roadmap.md",
+    "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/6.Stages-of-Building-LLMs.md",
     "How-to-Build-Your-Own-LLM/Book(Build a Large Language Model)",
     "Backend-engineering/Streams Node.js.md",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images/stage3-finetuning.jpg",
@@ -235,7 +236,6 @@
     "DSA(NeelPatel)/Time&Space_Complexity.md",
     "DSA(NeelPatel)/JS for DSA.md",
     "Notes-Yug/5-Interview-Prep/MERN + GenAI Interview Prep Guide (1 Year Experience).md",
-    "Notes-Yug/1-JS-Fundamentals/9.Interview Questions.md",
     "Notes-Yug/5-Interview-Prep",
     "Notes-Yug/6-Additionals",
     "Notes-Yug/4-Database",
