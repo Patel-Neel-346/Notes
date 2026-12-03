@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "DSA(NeelPatel)/HashMap/HashMap.md",
+                "file": "DSA(NeelPatel)/HashMap/Questions.md",
                 "mode": "preview",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "HashMap"
+              "title": "Questions"
             }
           }
         ]
@@ -198,6 +198,9 @@
   },
   "active": "a96504618f299398",
   "lastOpenFiles": [
+    "DSA(NeelPatel)/HashMap/TimeSheet.md",
+    "DSA(NeelPatel)/HashMap/Questions.md",
+    "DSA(NeelPatel)/HashMap/HashMap.md",
     "DSA(NeelPatel)/Loops/Loops.md",
     "DSA(NeelPatel)/JS for DSA.md",
     "DSA(NeelPatel)/Time&Space_Complexity.md",
@@ -234,9 +237,6 @@
     "Backend-engineering/3-Protocol/1-Protocol-and-Properties/1.Protocols-and-Properties.md",
     "Backend-engineering/2-Communication-patterns/7-Communication-patterns/8.Sidecar-Pattern.md",
     "Backend-engineering/2-Communication-patterns/7-Communication-patterns/7.Stateless-vs-Stateful.md",
-    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/6.Multiplexing-Demultiplexing.md",
-    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/5.Pub-Sub-Pattern.md",
-    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/4.Server-Sent-Events.md",
     "Notes-Yug/5-Interview-Prep",
     "Notes-Yug/6-Additionals",
     "Notes-Yug/4-Database",
