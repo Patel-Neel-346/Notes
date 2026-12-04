@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "December-2026-Schedule/2.December-2026-Goals-and-Targets.md",
+                "file": "How-to-Build-Your-Own-LLM/Lecture 1 - Building LLMs from scratch - Series introduction/1.Series-Introduction.md",
                 "mode": "preview",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "2.December-2026-Goals-and-Targets"
+              "title": "1.Series-Introduction"
             }
           }
         ]
@@ -80,7 +80,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 547
+    "width": 200
   },
   "right": {
     "id": "a93dce0b73208406",
@@ -198,9 +198,9 @@
   },
   "active": "a96504618f299398",
   "lastOpenFiles": [
+    "December-2026-Schedule/2.December-2026-Goals-and-Targets.md",
     "December-2026-Schedule/1.December-2026-Schedule.md",
     "How-to-Build-Your-Own-LLM/Book(Build a Large Language Model)/_OceanofPDF.com_Build_a_Large_Language_Model_From_Scratch_-_Sebastian_Raschka.pdf",
-    "December-2026-Schedule/2.December-2026-Goals-and-Targets.md",
     "December-2026-Schedule",
     "How-to-Build-Your-Own-LLM/0.LLM-and-AI-Agents-Roadmap.md",
     "file:/home/neel/Downloads/AI-LLM-Engineer-Roadmap-v2.md",
