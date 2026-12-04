@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/Lecture 4 - What Are Transformers/4.1.Attention-Is-All-You-Need-QKV.md",
+                "file": "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/6.Stages-of-Building-LLMs.md",
                 "mode": "preview",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "4.1.Attention-Is-All-You-Need-QKV"
+              "title": "6.Stages-of-Building-LLMs"
             }
           }
         ]
@@ -198,6 +198,7 @@
   },
   "active": "a96504618f299398",
   "lastOpenFiles": [
+    "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/Lecture 4 - What Are Transformers/4.1.Attention-Is-All-You-Need-QKV.md",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/6.Stages-of-Building-LLMs.md",
     "How-to-Build-Your-Own-LLM/Lecture 5 - How Does GPT-3 Really Work/5.How-GPT-3-Works.md",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.What-Are-Transformers.md",
@@ -241,7 +242,6 @@
     "Backend-engineering/2-Communication-patterns/7-Communication-patterns/1.Push-Model.md",
     "Backend-engineering/2-Communication-patterns/3-Serialization-Formats/1.Serialization-Formats.md",
     "Backend-engineering/2-Communication-patterns/2-Async-and-Sync-Execution/1.Async-Sync-Execution.md",
-    "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/Lecture 4 - What Are Transformers/4.1.Attention-Is-All-You-Need-QKV.md",
     "Notes-Yug/5-Interview-Prep",
     "Notes-Yug/6-Additionals",
     "Untitled.canvas",
