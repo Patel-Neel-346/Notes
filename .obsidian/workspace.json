@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "How-to-Build-Your-Own-LLM/Lecture 2 - Large Language Models (LLM) Basics/2.LLM-Basics.md",
+                "file": "How-to-Build-Your-Own-LLM/Lecture 3 - Pretraining LLMs vs Finetuning LLMs/3.Pretraining-vs-Finetuning.md",
                 "mode": "preview",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "2.LLM-Basics"
+              "title": "3.Pretraining-vs-Finetuning"
             }
           }
         ]
@@ -198,6 +198,7 @@
   },
   "active": "a96504618f299398",
   "lastOpenFiles": [
+    "How-to-Build-Your-Own-LLM/Lecture 2 - Large Language Models (LLM) Basics/2.LLM-Basics.md",
     "How-to-Build-Your-Own-LLM/Lecture 1 - Building LLMs from scratch - Series introduction/1.Series-Introduction.md",
     "December-2026-Schedule/2.December-2026-Goals-and-Targets.md",
     "December-2026-Schedule/1.December-2026-Schedule.md",
@@ -237,7 +238,6 @@
     "How-to-Build-Your-Own-LLM/Lecture 5 - How Does GPT-3 Really Work/5.How-GPT-3-Works.md",
     "DSA(NeelPatel)/HashMap/HashMap.md",
     "DSA(NeelPatel)/Loops/Questions.md",
-    "DSA(NeelPatel)/Loops/Loops.md",
     "Notes-Yug/5-Interview-Prep",
     "Notes-Yug/6-Additionals",
     "Notes-Yug/4-Database",
