@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "How-to-Build-Your-Own-LLM/Lecture 1 - Building LLMs from scratch - Series introduction/1.Series-Introduction.md",
+                "file": "How-to-Build-Your-Own-LLM/Lecture 2 - Large Language Models (LLM) Basics/2.LLM-Basics.md",
                 "mode": "preview",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "1.Series-Introduction"
+              "title": "2.LLM-Basics"
             }
           }
         ]
@@ -198,6 +198,7 @@
   },
   "active": "a96504618f299398",
   "lastOpenFiles": [
+    "How-to-Build-Your-Own-LLM/Lecture 1 - Building LLMs from scratch - Series introduction/1.Series-Introduction.md",
     "December-2026-Schedule/2.December-2026-Goals-and-Targets.md",
     "December-2026-Schedule/1.December-2026-Schedule.md",
     "How-to-Build-Your-Own-LLM/Book(Build a Large Language Model)/_OceanofPDF.com_Build_a_Large_Language_Model_From_Scratch_-_Sebastian_Raschka.pdf",
