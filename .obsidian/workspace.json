@@ -11,16 +11,14 @@
             "id": "a96504618f299398",
             "type": "leaf",
             "state": {
-              "type": "pdf",
+              "type": "markdown",
               "state": {
-                "file": "How-to-Build-Your-Own-LLM/Book(Build a Large Language Model)/_OceanofPDF.com_Build_a_Large_Language_Model_From_Scratch_-_Sebastian_Raschka.pdf",
-                "page": 232,
-                "left": -15,
-                "top": 532,
-                "zoom": 1.0833333333333333
+                "file": "December-2026-Schedule/2.December-2026-Goals-and-Targets.md",
+                "mode": "preview",
+                "source": true
               },
-              "icon": "lucide-file-text",
-              "title": "_OceanofPDF.com_Build_a_Large_Language_Model_From_Scratch_-_Sebastian_Raschka"
+              "icon": "lucide-file",
+              "title": "2.December-2026-Goals-and-Targets"
             }
           }
         ]
@@ -200,8 +198,11 @@
   },
   "active": "a96504618f299398",
   "lastOpenFiles": [
-    "How-to-Build-Your-Own-LLM/0.LLM-and-AI-Agents-Roadmap.md",
+    "December-2026-Schedule/1.December-2026-Schedule.md",
     "How-to-Build-Your-Own-LLM/Book(Build a Large Language Model)/_OceanofPDF.com_Build_a_Large_Language_Model_From_Scratch_-_Sebastian_Raschka.pdf",
+    "December-2026-Schedule/2.December-2026-Goals-and-Targets.md",
+    "December-2026-Schedule",
+    "How-to-Build-Your-Own-LLM/0.LLM-and-AI-Agents-Roadmap.md",
     "file:/home/neel/Downloads/AI-LLM-Engineer-Roadmap-v2.md",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/6.Stages-of-Building-LLMs.md",
     "How-to-Build-Your-Own-LLM/Book(Build a Large Language Model)",
@@ -236,15 +237,12 @@
     "DSA(NeelPatel)/HashMap/HashMap.md",
     "DSA(NeelPatel)/Loops/Questions.md",
     "DSA(NeelPatel)/Loops/Loops.md",
-    "DSA(NeelPatel)/Time&Space_Complexity.md",
-    "DSA(NeelPatel)/JS for DSA.md",
     "Notes-Yug/5-Interview-Prep",
     "Notes-Yug/6-Additionals",
     "Notes-Yug/4-Database",
     "Notes-Yug/3-Frontend",
     "Notes-Yug/2-Node-JS/images/diagram-export-27-11-2026-14_21_31.png",
     "Notes-Yug/2-Node-JS/images/diagram-export-26-11-2026-14_16_57.png",
-    "Notes-Yug/2-Node-JS/images",
     "Untitled.canvas",
     "Untitled 2.canvas",
     "Untitled 1.canvas"
