@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "How-to-Build-Your-Own-LLM/Lecture 3 - Pretraining LLMs vs Finetuning LLMs/3.Pretraining-vs-Finetuning.md",
+                "file": "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/Lecture 4 - What Are Transformers/4.1.Attention-Is-All-You-Need-QKV.md",
                 "mode": "preview",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "3.Pretraining-vs-Finetuning"
+              "title": "4.1.Attention-Is-All-You-Need-QKV"
             }
           }
         ]
@@ -198,6 +198,16 @@
   },
   "active": "a96504618f299398",
   "lastOpenFiles": [
+    "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/6.Stages-of-Building-LLMs.md",
+    "How-to-Build-Your-Own-LLM/Lecture 5 - How Does GPT-3 Really Work/5.How-GPT-3-Works.md",
+    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.What-Are-Transformers.md",
+    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.1.Attention-Is-All-You-Need-QKV.md",
+    "How-to-Build-Your-Own-LLM/Lecture 3 - Pretraining LLMs vs Finetuning LLMs/3.Pretraining-vs-Finetuning.md",
+    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images/original-transformer-architecture.jpg",
+    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images/embedding-model-vectors.jpg",
+    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images/8-step-transformer-whiteboard.jpg",
+    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images",
+    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers",
     "How-to-Build-Your-Own-LLM/Lecture 2 - Large Language Models (LLM) Basics/2.LLM-Basics.md",
     "How-to-Build-Your-Own-LLM/Lecture 1 - Building LLMs from scratch - Series introduction/1.Series-Introduction.md",
     "December-2026-Schedule/2.December-2026-Goals-and-Targets.md",
@@ -206,7 +216,6 @@
     "December-2026-Schedule",
     "How-to-Build-Your-Own-LLM/0.LLM-and-AI-Agents-Roadmap.md",
     "file:/home/neel/Downloads/AI-LLM-Engineer-Roadmap-v2.md",
-    "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/6.Stages-of-Building-LLMs.md",
     "How-to-Build-Your-Own-LLM/Book(Build a Large Language Model)",
     "Backend-engineering/Streams Node.js.md",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images/stage3-finetuning.jpg",
@@ -220,7 +229,6 @@
     "Backend-engineering/3-Protocol/2-OSI-Model/images/osi-mnemonic-sausage-pizza.jpg",
     "Backend-engineering/3-Protocol/2-OSI-Model/images/osi-pdu-protocol-data-units.jpg",
     "Backend-engineering/3-Protocol/2-OSI-Model/images/osi-vs-tcpip-bytebytego.jpg",
-    "Backend-engineering/3-Protocol/2-OSI-Model/images/layer2-datalink.jpg",
     "Backend-engineering/3-Protocol/3-IP-Protocol/3-IP-Protocol.md",
     "Backend-engineering/3-Protocol/1-Protocol-and-Properties/1.Protocols-and-Properties.md",
     "Backend-engineering/2-Communication-patterns/7-Communication-patterns/8.Sidecar-Pattern.md",
@@ -233,17 +241,9 @@
     "Backend-engineering/2-Communication-patterns/7-Communication-patterns/1.Push-Model.md",
     "Backend-engineering/2-Communication-patterns/3-Serialization-Formats/1.Serialization-Formats.md",
     "Backend-engineering/2-Communication-patterns/2-Async-and-Sync-Execution/1.Async-Sync-Execution.md",
-    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.1.Attention-Is-All-You-Need-QKV.md",
-    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.What-Are-Transformers.md",
-    "How-to-Build-Your-Own-LLM/Lecture 5 - How Does GPT-3 Really Work/5.How-GPT-3-Works.md",
-    "DSA(NeelPatel)/HashMap/HashMap.md",
-    "DSA(NeelPatel)/Loops/Questions.md",
+    "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/Lecture 4 - What Are Transformers/4.1.Attention-Is-All-You-Need-QKV.md",
     "Notes-Yug/5-Interview-Prep",
     "Notes-Yug/6-Additionals",
-    "Notes-Yug/4-Database",
-    "Notes-Yug/3-Frontend",
-    "Notes-Yug/2-Node-JS/images/diagram-export-27-11-2026-14_21_31.png",
-    "Notes-Yug/2-Node-JS/images/diagram-export-26-11-2026-14_16_57.png",
     "Untitled.canvas",
     "Untitled 2.canvas",
     "Untitled 1.canvas"
