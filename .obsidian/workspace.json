@@ -194,6 +194,7 @@
   },
   "active": "cac8bfdcc4b32f7f",
   "lastOpenFiles": [
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/8.0.Byte-Pair-Encoding-BPE.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/8.2.Tokenization-Edge-Cases-and-Algorithms.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/tiktoken/load.py",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/8.1.Tiktoken-Internals-in-JS.md",
@@ -239,7 +240,6 @@
     "Backend-engineering/3-Protocol/3-IP-Protocol/3-IP-Protocol.md",
     "Backend-engineering/3-Protocol/1-Protocol-and-Properties/1.Protocols-and-Properties.md",
     "Backend-engineering/2-Communication-patterns/7-Communication-patterns/8.Sidecar-Pattern.md",
-    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/7.Stateless-vs-Stateful.md",
     "Untitled.canvas",
     "Untitled 2.canvas",
     "Untitled 1.canvas"
