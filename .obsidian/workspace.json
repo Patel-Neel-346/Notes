@@ -4,19 +4,17 @@
     "type": "split",
     "children": [
       {
-        "id": "9415209e3e924ab1",
+        "id": "199fae3c7ef893dd",
         "type": "tabs",
         "children": [
           {
-            "id": "a96504618f299398",
+            "id": "cac8bfdcc4b32f7f",
             "type": "leaf",
             "state": {
-              "type": "code-editor",
-              "state": {
-                "file": "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/tiktoken/load.py"
-              },
+              "type": "empty",
+              "state": {},
               "icon": "lucide-file",
-              "title": "load.py"
+              "title": "New tab"
             }
           }
         ]
@@ -194,8 +192,11 @@
       "obsidian-shellcommands:Shell commands: Custom variables": false
     }
   },
-  "active": "a96504618f299398",
+  "active": "cac8bfdcc4b32f7f",
   "lastOpenFiles": [
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/8.2.Tokenization-Edge-Cases-and-Algorithms.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/tiktoken/load.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/8.1.Tiktoken-Internals-in-JS.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/tiktoken_ext/openai_public.py",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/CHANGELOG.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/perf.svg",
@@ -231,8 +232,6 @@
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images/stage3-finetuning.jpg",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images/stage2-pretraining.jpg",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images/stage1-building-blocks.jpg",
-    "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images",
-    "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch",
     "How-to-Build-Your-Own-LLM/Lecture 5 - How Does GPT-3 Really Work/images/gpt-autoregressive-iterations.jpg",
     "Backend-engineering/3-Protocol/2-OSI-Model/1-OSI-Model.md",
     "Backend-engineering/3-Protocol/2-OSI-Model/images/osi-mnemonic-sausage-pizza.jpg",
@@ -241,7 +240,6 @@
     "Backend-engineering/3-Protocol/1-Protocol-and-Properties/1.Protocols-and-Properties.md",
     "Backend-engineering/2-Communication-patterns/7-Communication-patterns/8.Sidecar-Pattern.md",
     "Backend-engineering/2-Communication-patterns/7-Communication-patterns/7.Stateless-vs-Stateful.md",
-    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/6.Multiplexing-Demultiplexing.md",
     "Untitled.canvas",
     "Untitled 2.canvas",
     "Untitled 1.canvas"
