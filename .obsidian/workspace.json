@@ -11,14 +11,12 @@
             "id": "a96504618f299398",
             "type": "leaf",
             "state": {
-              "type": "markdown",
+              "type": "code-editor",
               "state": {
-                "file": "December-2026-Schedule/2.December-2026-Goals-and-Targets.md",
-                "mode": "preview",
-                "source": true
+                "file": "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/tiktoken/load.py"
               },
               "icon": "lucide-file",
-              "title": "2.December-2026-Goals-and-Targets"
+              "title": "load.py"
             }
           }
         ]
@@ -80,7 +78,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 200
+    "width": 390.3999938964844
   },
   "right": {
     "id": "a93dce0b73208406",
@@ -198,6 +196,15 @@
   },
   "active": "a96504618f299398",
   "lastOpenFiles": [
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/tiktoken_ext/openai_public.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/CHANGELOG.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/perf.svg",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/setup.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/trace_bpe_steps.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/test_tiktoken.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/README.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/8.Byte-Pair-Encoding-BPE.md",
+    "December-2026-Schedule/2.December-2026-Goals-and-Targets.md",
     "December-2026-Schedule/1.December-2026-Schedule.md",
     "Roadmaps & Trackers/pending things.md",
     "Roadmaps & Trackers/Notes.md",
@@ -215,7 +222,6 @@
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers",
     "How-to-Build-Your-Own-LLM/Lecture 2 - Large Language Models (LLM) Basics/2.LLM-Basics.md",
     "How-to-Build-Your-Own-LLM/Lecture 1 - Building LLMs from scratch - Series introduction/1.Series-Introduction.md",
-    "December-2026-Schedule/2.December-2026-Goals-and-Targets.md",
     "How-to-Build-Your-Own-LLM/Book(Build a Large Language Model)/_OceanofPDF.com_Build_a_Large_Language_Model_From_Scratch_-_Sebastian_Raschka.pdf",
     "December-2026-Schedule",
     "How-to-Build-Your-Own-LLM/0.LLM-and-AI-Agents-Roadmap.md",
@@ -228,22 +234,14 @@
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch",
     "How-to-Build-Your-Own-LLM/Lecture 5 - How Does GPT-3 Really Work/images/gpt-autoregressive-iterations.jpg",
-    "How-to-Build-Your-Own-LLM/Lecture 5 - How Does GPT-3 Really Work/images",
     "Backend-engineering/3-Protocol/2-OSI-Model/1-OSI-Model.md",
     "Backend-engineering/3-Protocol/2-OSI-Model/images/osi-mnemonic-sausage-pizza.jpg",
     "Backend-engineering/3-Protocol/2-OSI-Model/images/osi-pdu-protocol-data-units.jpg",
-    "Backend-engineering/3-Protocol/2-OSI-Model/images/osi-vs-tcpip-bytebytego.jpg",
     "Backend-engineering/3-Protocol/3-IP-Protocol/3-IP-Protocol.md",
     "Backend-engineering/3-Protocol/1-Protocol-and-Properties/1.Protocols-and-Properties.md",
     "Backend-engineering/2-Communication-patterns/7-Communication-patterns/8.Sidecar-Pattern.md",
     "Backend-engineering/2-Communication-patterns/7-Communication-patterns/7.Stateless-vs-Stateful.md",
     "Backend-engineering/2-Communication-patterns/7-Communication-patterns/6.Multiplexing-Demultiplexing.md",
-    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/5.Pub-Sub-Pattern.md",
-    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/4.Server-Sent-Events.md",
-    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/3.Long-Polling.md",
-    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/2.Short-Polling.md",
-    "Notes-Yug/5-Interview-Prep",
-    "Notes-Yug/6-Additionals",
     "Untitled.canvas",
     "Untitled 2.canvas",
     "Untitled 1.canvas"
