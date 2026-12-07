@@ -163,7 +163,8 @@ sequenceDiagram
     B->>Sig: Send SDP Answer
     Sig->>A: Deliver SDP Answer
     Note over A: setRemoteDescription(answer)
-    A<-->B: Direct P2P UDP Media / RTCDataChannel (Signaling no longer needed)
+    A->>B: Direct P2P UDP Media & RTCDataChannel
+    B->>A: Bidirectional P2P Replies (Signaling no longer needed)
 ```
 
 ---

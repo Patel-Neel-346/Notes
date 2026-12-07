@@ -11,10 +11,14 @@
             "id": "cac8bfdcc4b32f7f",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "Backend-engineering/3-Protocol/13-GraphQL-Protocol/13-GraphQL-Protocol.md",
+                "mode": "preview",
+                "source": true
+              },
               "icon": "lucide-file",
-              "title": "New tab"
+              "title": "13-GraphQL-Protocol"
             }
           }
         ]
@@ -194,6 +198,16 @@
   },
   "active": "cac8bfdcc4b32f7f",
   "lastOpenFiles": [
+    "Backend-engineering/3-Protocol/12-WebRTC-Protocol/12-WebRTC-Protocol.md",
+    "Backend-engineering/3-Protocol/11-gRPC-Protocol/11-gRPC-Protocol.md",
+    "Backend-engineering/3-Protocol/10-HTTP3-Protocol/10-HTTP3-Protocol.md",
+    "Backend-engineering/3-Protocol/9-HTTP2-Protocol/9-HTTP2-Protocol.md",
+    "Backend-engineering/3-Protocol/8-HTTP-Protocol/8-HTTP-Protocol.md",
+    "Backend-engineering/3-Protocol/7-WebSockets-Protocol/7-WebSockets-Protocol.md",
+    "Backend-engineering/3-Protocol/6-TLS-Protocol/6-TLS-Protocol.md",
+    "Backend-engineering/3-Protocol/5-TCP-Protocol/5-TCP-Protocol.md",
+    "Backend-engineering/3-Protocol/4-UDP-Protocol/4-UDP-Protocol.md",
+    "Backend-engineering/3-Protocol/13-GraphQL-Protocol/13-GraphQL-Protocol.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/8.0.Byte-Pair-Encoding-BPE.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/8.2.Tokenization-Edge-Cases-and-Algorithms.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/tiktoken/load.py",
@@ -216,30 +230,20 @@
     "How-to-Build-Your-Own-LLM/Lecture 5 - How Does GPT-3 Really Work/5.How-GPT-3-Works.md",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.What-Are-Transformers.md",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.1.Attention-Is-All-You-Need-QKV.md",
-    "How-to-Build-Your-Own-LLM/Lecture 3 - Pretraining LLMs vs Finetuning LLMs/3.Pretraining-vs-Finetuning.md",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images/original-transformer-architecture.jpg",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images/embedding-model-vectors.jpg",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images/8-step-transformer-whiteboard.jpg",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers",
-    "How-to-Build-Your-Own-LLM/Lecture 2 - Large Language Models (LLM) Basics/2.LLM-Basics.md",
-    "How-to-Build-Your-Own-LLM/Lecture 1 - Building LLMs from scratch - Series introduction/1.Series-Introduction.md",
     "How-to-Build-Your-Own-LLM/Book(Build a Large Language Model)/_OceanofPDF.com_Build_a_Large_Language_Model_From_Scratch_-_Sebastian_Raschka.pdf",
     "December-2026-Schedule",
-    "How-to-Build-Your-Own-LLM/0.LLM-and-AI-Agents-Roadmap.md",
-    "file:/home/neel/Downloads/AI-LLM-Engineer-Roadmap-v2.md",
     "How-to-Build-Your-Own-LLM/Book(Build a Large Language Model)",
-    "Backend-engineering/Streams Node.js.md",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images/stage3-finetuning.jpg",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images/stage2-pretraining.jpg",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images/stage1-building-blocks.jpg",
     "How-to-Build-Your-Own-LLM/Lecture 5 - How Does GPT-3 Really Work/images/gpt-autoregressive-iterations.jpg",
-    "Backend-engineering/3-Protocol/2-OSI-Model/1-OSI-Model.md",
     "Backend-engineering/3-Protocol/2-OSI-Model/images/osi-mnemonic-sausage-pizza.jpg",
     "Backend-engineering/3-Protocol/2-OSI-Model/images/osi-pdu-protocol-data-units.jpg",
-    "Backend-engineering/3-Protocol/3-IP-Protocol/3-IP-Protocol.md",
-    "Backend-engineering/3-Protocol/1-Protocol-and-Properties/1.Protocols-and-Properties.md",
-    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/8.Sidecar-Pattern.md",
     "Untitled.canvas",
     "Untitled 2.canvas",
     "Untitled 1.canvas"
