@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/6.Stages-of-Building-LLMs.md",
+                "file": "December-2026-Schedule/2.December-2026-Goals-and-Targets.md",
                 "mode": "preview",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "6.Stages-of-Building-LLMs"
+              "title": "2.December-2026-Goals-and-Targets"
             }
           }
         ]
@@ -198,8 +198,12 @@
   },
   "active": "a96504618f299398",
   "lastOpenFiles": [
-    "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/Lecture 4 - What Are Transformers/4.1.Attention-Is-All-You-Need-QKV.md",
+    "December-2026-Schedule/1.December-2026-Schedule.md",
+    "Roadmaps & Trackers/pending things.md",
+    "Roadmaps & Trackers/Notes.md",
+    "Roadmaps & Trackers/Blogs to read.md",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/6.Stages-of-Building-LLMs.md",
+    "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/Lecture 4 - What Are Transformers/4.1.Attention-Is-All-You-Need-QKV.md",
     "How-to-Build-Your-Own-LLM/Lecture 5 - How Does GPT-3 Really Work/5.How-GPT-3-Works.md",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.What-Are-Transformers.md",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.1.Attention-Is-All-You-Need-QKV.md",
@@ -212,7 +216,6 @@
     "How-to-Build-Your-Own-LLM/Lecture 2 - Large Language Models (LLM) Basics/2.LLM-Basics.md",
     "How-to-Build-Your-Own-LLM/Lecture 1 - Building LLMs from scratch - Series introduction/1.Series-Introduction.md",
     "December-2026-Schedule/2.December-2026-Goals-and-Targets.md",
-    "December-2026-Schedule/1.December-2026-Schedule.md",
     "How-to-Build-Your-Own-LLM/Book(Build a Large Language Model)/_OceanofPDF.com_Build_a_Large_Language_Model_From_Scratch_-_Sebastian_Raschka.pdf",
     "December-2026-Schedule",
     "How-to-Build-Your-Own-LLM/0.LLM-and-AI-Agents-Roadmap.md",
@@ -239,9 +242,6 @@
     "Backend-engineering/2-Communication-patterns/7-Communication-patterns/4.Server-Sent-Events.md",
     "Backend-engineering/2-Communication-patterns/7-Communication-patterns/3.Long-Polling.md",
     "Backend-engineering/2-Communication-patterns/7-Communication-patterns/2.Short-Polling.md",
-    "Backend-engineering/2-Communication-patterns/7-Communication-patterns/1.Push-Model.md",
-    "Backend-engineering/2-Communication-patterns/3-Serialization-Formats/1.Serialization-Formats.md",
-    "Backend-engineering/2-Communication-patterns/2-Async-and-Sync-Execution/1.Async-Sync-Execution.md",
     "Notes-Yug/5-Interview-Prep",
     "Notes-Yug/6-Additionals",
     "Untitled.canvas",
