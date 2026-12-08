@@ -102,20 +102,56 @@ class Tokenizer:
 
     def load(self, model_file: str) -> None:
         """Reload merges, regex pattern, and special tokens from a `.model` file."""
-        assert model_file.endswith(".model")
+        if not model_file.endswith(".model"):
+            raise ValueError(f"Expected a .model file, got: {model_file!r}")
         merges: dict[tuple[int, int], int] = {}
         special_tokens: dict[str, int] = {}
         idx = 256
         with open(model_file, "r", encoding="utf-8") as f:
             version = f.readline().strip()
-            assert version == "minitokenizer v1", f"Unsupported model version: {version}"
-            self.pattern = f.readline().rstrip("\n")
-            num_special = int(f.readline().strip())
+            if version != "minitokenizer v1":
+                raise ValueError(f"Unsupported or corrupted model header: {version!r}")
+            pattern_line = f.readline()
+            if not pattern_line:
+                raise ValueError("Corrupted model file: missing pattern line")
+            self.pattern = pattern_line.rstrip("\n")
+            num_special_line = f.readline().strip()
+            if not num_special_line:
+                raise ValueError("Corrupted model file: missing special token count")
+            try:
+                num_special = int(num_special_line)
+            except ValueError as exc:
+                raise ValueError(f"Invalid special token count: {num_special_line!r}") from exc
+            if num_special < 0:
+                raise ValueError(f"Negative special token count: {num_special}")
+
+            seen_special_ids: set[int] = set()
             for _ in range(num_special):
-                special, special_idx = f.readline().strip().split()
-                special_tokens[special] = int(special_idx)
+                parts = f.readline().strip().split()
+                if len(parts) != 2:
+                    raise ValueError(f"Malformed special token entry: {parts!r}")
+                special, special_idx = parts[0], int(parts[1])
+                if special in special_tokens:
+                    raise ValueError(f"Duplicate special token: {special!r}")
+                if special_idx in seen_special_ids or special_idx < 256:
+                    raise ValueError(f"Invalid or colliding special token ID: {special_idx}")
+                seen_special_ids.add(special_idx)
+                special_tokens[special] = special_idx
+
             for line in f:
-                idx1, idx2 = map(int, line.split())
+                stripped = line.strip()
+                if not stripped:
+                    continue
+                parts = stripped.split()
+                if len(parts) != 2:
+                    raise ValueError(f"Malformed merge rule: {stripped!r}")
+                idx1, idx2 = int(parts[0]), int(parts[1])
+                if idx1 < 0 or idx2 < 0 or idx1 >= idx or idx2 >= idx:
+                    raise ValueError(f"Invalid merge token IDs ({idx1}, {idx2}) at rank {idx}")
+                if (idx1, idx2) in merges:
+                    raise ValueError(f"Duplicate merge rule: {(idx1, idx2)}")
+                if idx in seen_special_ids:
+                    raise ValueError(f"Merge rank {idx} collides with special token ID")
                 merges[(idx1, idx2)] = idx
                 idx += 1
         self.merges = merges

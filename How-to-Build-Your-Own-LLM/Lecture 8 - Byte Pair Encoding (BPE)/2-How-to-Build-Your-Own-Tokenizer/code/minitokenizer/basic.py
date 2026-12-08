@@ -47,6 +47,10 @@ class BasicTokenizer(Tokenizer):
         return ids
 
     def decode(self, ids: list[int]) -> str:
-        raw_bytes = b"".join(self.vocab[idx] for idx in ids)
-        return raw_bytes.decode("utf-8", errors="replace")
+        part_bytes: list[bytes] = []
+        for idx in ids:
+            if idx not in self.vocab:
+                raise ValueError(f"Invalid token id: {idx}")
+            part_bytes.append(self.vocab[idx])
+        return b"".join(part_bytes).decode("utf-8", errors="replace")
 

@@ -27,7 +27,20 @@ class RegexTokenizer(Tokenizer):
         self.inverse_special_tokens: dict[int, str] = {}
 
     def register_special_tokens(self, special_tokens: dict[str, int]) -> None:
-        """Register reserved strings like {'<|endoftext|>': 100257}."""
+        """Register reserved strings like {'<|endoftext|>': 100257} with collision checks."""
+        base_vocab_limit = 256 + len(self.merges)
+        seen_ids: set[int] = set()
+        for tok, idx in special_tokens.items():
+            if not isinstance(tok, str) or not tok:
+                raise ValueError(f"Special token must be a non-empty string, got: {tok!r}")
+            if not isinstance(idx, int) or idx < base_vocab_limit:
+                raise ValueError(
+                    f"Special token {tok!r} ID {idx} collides with base/merged vocab (< {base_vocab_limit})"
+                )
+            if idx in seen_ids:
+                raise ValueError(f"Duplicate special token ID: {idx}")
+            seen_ids.add(idx)
+
         self.special_tokens = dict(special_tokens)
         self.inverse_special_tokens = {v: k for k, v in special_tokens.items()}
         self.vocab = self._build_vocab()
@@ -111,7 +124,8 @@ class RegexTokenizer(Tokenizer):
         if not special:
             return self.encode_ordinary(text)
 
-        special_pattern = "(" + "|".join(re.escape(k) for k in special) + ")"
+        ordered_specials = sorted(special, key=len, reverse=True)
+        special_pattern = "(" + "|".join(re.escape(k) for k in ordered_specials) + ")"
         special_chunks = re.split(special_pattern, text)
         ids: list[int] = []
         for part in special_chunks:
