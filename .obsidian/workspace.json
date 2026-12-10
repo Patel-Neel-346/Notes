@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Backend-engineering/3-Protocol/13-GraphQL-Protocol/13-GraphQL-Protocol.md",
+                "file": "Database(CMU-lecture-wise)/CMU Intro to Database Systems/#01 - Relational Model & Algebra.md",
                 "mode": "preview",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "13-GraphQL-Protocol"
+              "title": "#01 - Relational Model & Algebra"
             }
           }
         ]
@@ -198,6 +198,15 @@
   },
   "active": "cac8bfdcc4b32f7f",
   "lastOpenFiles": [
+    "Database(CMU-lecture-wise)/CMU Intro to Database Systems/#02 - Modern SQL.md",
+    "Database(CMU-lecture-wise)/CMU Intro to Database Systems/#03 - Database Storage.md",
+    "Database(CMU-lecture-wise)/CMU Intro to Database Systems/#01 - Relational Model & Algebra.md",
+    "Database/Database Internal Book version/1-Storage Engine/Storage Engine.md",
+    "Database(CMU-lecture-wise)/CMU Intro to Database Systems/seed(#02 data)/seed.js",
+    "Database(CMU-lecture-wise)/CMU Intro to Database Systems/img/fig3-clock-policy.jpg",
+    "Database(CMU-lecture-wise)/CMU Intro to Database Systems/img/fig2-buffer-pool-organization.jpg",
+    "Database(CMU-lecture-wise)/CMU Intro to Database Systems/img/fig1-disk-oriented-dbms.jpg",
+    "Backend-engineering/3-Protocol/13-GraphQL-Protocol/13-GraphQL-Protocol.md",
     "Backend-engineering/3-Protocol/12-WebRTC-Protocol/12-WebRTC-Protocol.md",
     "Backend-engineering/3-Protocol/11-gRPC-Protocol/11-gRPC-Protocol.md",
     "Backend-engineering/3-Protocol/10-HTTP3-Protocol/10-HTTP3-Protocol.md",
@@ -207,7 +216,6 @@
     "Backend-engineering/3-Protocol/6-TLS-Protocol/6-TLS-Protocol.md",
     "Backend-engineering/3-Protocol/5-TCP-Protocol/5-TCP-Protocol.md",
     "Backend-engineering/3-Protocol/4-UDP-Protocol/4-UDP-Protocol.md",
-    "Backend-engineering/3-Protocol/13-GraphQL-Protocol/13-GraphQL-Protocol.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/8.0.Byte-Pair-Encoding-BPE.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/8.2.Tokenization-Edge-Cases-and-Algorithms.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/tiktoken/load.py",
@@ -226,10 +234,6 @@
     "Roadmaps & Trackers/Notes.md",
     "Roadmaps & Trackers/Blogs to read.md",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/6.Stages-of-Building-LLMs.md",
-    "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/Lecture 4 - What Are Transformers/4.1.Attention-Is-All-You-Need-QKV.md",
-    "How-to-Build-Your-Own-LLM/Lecture 5 - How Does GPT-3 Really Work/5.How-GPT-3-Works.md",
-    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.What-Are-Transformers.md",
-    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/4.1.Attention-Is-All-You-Need-QKV.md",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images/original-transformer-architecture.jpg",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images/embedding-model-vectors.jpg",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images/8-step-transformer-whiteboard.jpg",
@@ -237,13 +241,9 @@
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers",
     "How-to-Build-Your-Own-LLM/Book(Build a Large Language Model)/_OceanofPDF.com_Build_a_Large_Language_Model_From_Scratch_-_Sebastian_Raschka.pdf",
     "December-2026-Schedule",
-    "How-to-Build-Your-Own-LLM/Book(Build a Large Language Model)",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images/stage3-finetuning.jpg",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images/stage2-pretraining.jpg",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images/stage1-building-blocks.jpg",
-    "How-to-Build-Your-Own-LLM/Lecture 5 - How Does GPT-3 Really Work/images/gpt-autoregressive-iterations.jpg",
-    "Backend-engineering/3-Protocol/2-OSI-Model/images/osi-mnemonic-sausage-pizza.jpg",
-    "Backend-engineering/3-Protocol/2-OSI-Model/images/osi-pdu-protocol-data-units.jpg",
     "Untitled.canvas",
     "Untitled 2.canvas",
     "Untitled 1.canvas"
