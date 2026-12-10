@@ -20,8 +20,23 @@
               "icon": "lucide-file",
               "title": "#01 - Relational Model & Algebra"
             }
+          },
+          {
+            "id": "066bde389f5f7a13",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "conflict-files-obsidian-git.md",
+                "mode": "source",
+                "source": true
+              },
+              "icon": "lucide-file",
+              "title": "conflict-files-obsidian-git"
+            }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -196,13 +211,32 @@
       "obsidian-shellcommands:Shell commands: Custom variables": false
     }
   },
-  "active": "cac8bfdcc4b32f7f",
+  "active": "066bde389f5f7a13",
   "lastOpenFiles": [
+    "Database(CMU-lecture-wise)/CMU Intro to Database Systems/#01 - Relational Model & Algebra.md",
+    "conflict-files-obsidian-git.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/examples/train_and_inspect.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/minitokenizer/base.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/examples/inspect_tokenizer.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/examples/experiment_report.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/examples/benchmark.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/tests/test_gpt2_compatibility.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/tests/test_tokenizer.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/minitokenizer/__init__.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/minitokenizer/regex_tokenizer.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/minitokenizer/basic.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/README.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/LECTURE_8_FINAL_REPORT.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/8.3.Build-Your-Own-GPT-Tokenizer.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/1-BPE-and-Tiktoken/code/tiktoken-repo/README.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/1-BPE-and-Tiktoken/code/tiktoken-repo/perf.svg",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/1-BPE-and-Tiktoken/code/tiktoken-repo/CHANGELOG.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/1-BPE-and-Tiktoken/8.2.Tokenization-Edge-Cases-and-Algorithms.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/1-BPE-and-Tiktoken/8.1.Tiktoken-Internals-in-JS.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/1-BPE-and-Tiktoken/8.0.Byte-Pair-Encoding-BPE.md",
     "Database(CMU-lecture-wise)/CMU Intro to Database Systems/#02 - Modern SQL.md",
     "Database(CMU-lecture-wise)/CMU Intro to Database Systems/#03 - Database Storage.md",
-    "Database(CMU-lecture-wise)/CMU Intro to Database Systems/#01 - Relational Model & Algebra.md",
     "Database/Database Internal Book version/1-Storage Engine/Storage Engine.md",
-    "Database(CMU-lecture-wise)/CMU Intro to Database Systems/seed(#02 data)/seed.js",
     "Database(CMU-lecture-wise)/CMU Intro to Database Systems/img/fig3-clock-policy.jpg",
     "Database(CMU-lecture-wise)/CMU Intro to Database Systems/img/fig2-buffer-pool-organization.jpg",
     "Database(CMU-lecture-wise)/CMU Intro to Database Systems/img/fig1-disk-oriented-dbms.jpg",
@@ -218,32 +252,13 @@
     "Backend-engineering/3-Protocol/4-UDP-Protocol/4-UDP-Protocol.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/8.0.Byte-Pair-Encoding-BPE.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/8.2.Tokenization-Edge-Cases-and-Algorithms.md",
-    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/tiktoken/load.py",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/8.1.Tiktoken-Internals-in-JS.md",
-    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/tiktoken_ext/openai_public.py",
-    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/CHANGELOG.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/perf.svg",
-    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/setup.py",
-    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/trace_bpe_steps.py",
-    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/test_tiktoken.py",
-    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/README.md",
-    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/8.Byte-Pair-Encoding-BPE.md",
-    "December-2026-Schedule/2.December-2026-Goals-and-Targets.md",
-    "December-2026-Schedule/1.December-2026-Schedule.md",
-    "Roadmaps & Trackers/pending things.md",
-    "Roadmaps & Trackers/Notes.md",
-    "Roadmaps & Trackers/Blogs to read.md",
-    "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/6.Stages-of-Building-LLMs.md",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images/original-transformer-architecture.jpg",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images/embedding-model-vectors.jpg",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images/8-step-transformer-whiteboard.jpg",
-    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images",
-    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers",
-    "How-to-Build-Your-Own-LLM/Book(Build a Large Language Model)/_OceanofPDF.com_Build_a_Large_Language_Model_From_Scratch_-_Sebastian_Raschka.pdf",
-    "December-2026-Schedule",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images/stage3-finetuning.jpg",
     "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images/stage2-pretraining.jpg",
-    "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images/stage1-building-blocks.jpg",
     "Untitled.canvas",
     "Untitled 2.canvas",
     "Untitled 1.canvas"

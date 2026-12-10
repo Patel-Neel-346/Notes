@@ -1,0 +1,11 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "minitokenizer"
+version = "0.1.0"
+description = "Educational Byte-Level BPE Tokenizer built from scratch in Python (inspired by Karpathy's minbpe & OpenAI's tiktoken)"
+requires-python = ">=3.10"
+dependencies = ["regex>=2022.1.18"]
+
