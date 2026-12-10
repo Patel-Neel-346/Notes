@@ -20,23 +20,8 @@
               "icon": "lucide-file",
               "title": "#01 - Relational Model & Algebra"
             }
-          },
-          {
-            "id": "066bde389f5f7a13",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "conflict-files-obsidian-git.md",
-                "mode": "source",
-                "source": true
-              },
-              "icon": "lucide-file",
-              "title": "conflict-files-obsidian-git"
-            }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -211,10 +196,10 @@
       "obsidian-shellcommands:Shell commands: Custom variables": false
     }
   },
-  "active": "066bde389f5f7a13",
+  "active": "cac8bfdcc4b32f7f",
   "lastOpenFiles": [
-    "Database(CMU-lecture-wise)/CMU Intro to Database Systems/#01 - Relational Model & Algebra.md",
     "conflict-files-obsidian-git.md",
+    "Database(CMU-lecture-wise)/CMU Intro to Database Systems/#01 - Relational Model & Algebra.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/examples/train_and_inspect.py",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/minitokenizer/base.py",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/examples/inspect_tokenizer.py",
