@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Database(CMU-lecture-wise)/CMU Intro to Database Systems/#01 - Relational Model & Algebra.md",
+                "file": "Backend-engineering/5 backend execuation pattern/Backend Execution Patterns — Part 1.md",
                 "mode": "preview",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "#01 - Relational Model & Algebra"
+              "title": "Backend Execution Patterns — Part 1"
             }
           }
         ]
@@ -80,7 +80,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 390.3999938964844
+    "width": 231.1999969482422
   },
   "right": {
     "id": "a93dce0b73208406",
@@ -198,8 +198,11 @@
   },
   "active": "cac8bfdcc4b32f7f",
   "lastOpenFiles": [
-    "conflict-files-obsidian-git.md",
+    "OS/Process/1-Program vs Process.md",
+    "Backend-engineering/5 backend execuation pattern/Backend Execution Patterns — Part 1.md",
+    "Backend-engineering/4 Many ways of HTTPS/1.Many-Ways-of-HTTPS.md",
     "Database(CMU-lecture-wise)/CMU Intro to Database Systems/#01 - Relational Model & Algebra.md",
+    "conflict-files-obsidian-git.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/examples/train_and_inspect.py",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/minitokenizer/base.py",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/examples/inspect_tokenizer.py",
@@ -235,9 +238,6 @@
     "Backend-engineering/3-Protocol/6-TLS-Protocol/6-TLS-Protocol.md",
     "Backend-engineering/3-Protocol/5-TCP-Protocol/5-TCP-Protocol.md",
     "Backend-engineering/3-Protocol/4-UDP-Protocol/4-UDP-Protocol.md",
-    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/8.0.Byte-Pair-Encoding-BPE.md",
-    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/8.2.Tokenization-Edge-Cases-and-Algorithms.md",
-    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/8.1.Tiktoken-Internals-in-JS.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/perf.svg",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images/original-transformer-architecture.jpg",
     "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images/embedding-model-vectors.jpg",
