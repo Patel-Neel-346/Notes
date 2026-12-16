@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Backend-engineering/5 backend execuation pattern/Backend Execution Patterns — Part 1.md",
+                "file": "AI-Agent/1.Universal-AI-Agent-Blueprint.md",
                 "mode": "preview",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "Backend Execution Patterns — Part 1"
+              "title": "1.Universal-AI-Agent-Blueprint"
             }
           }
         ]
@@ -198,8 +198,8 @@
   },
   "active": "cac8bfdcc4b32f7f",
   "lastOpenFiles": [
-    "OS/Process/1-Program vs Process.md",
     "Backend-engineering/5 backend execuation pattern/Backend Execution Patterns — Part 1.md",
+    "OS/Process/1-Program vs Process.md",
     "Backend-engineering/4 Many ways of HTTPS/1.Many-Ways-of-HTTPS.md",
     "Database(CMU-lecture-wise)/CMU Intro to Database Systems/#01 - Relational Model & Algebra.md",
     "conflict-files-obsidian-git.md",
