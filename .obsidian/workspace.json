@@ -1,0 +1,251 @@
+{
+  "main": {
+    "id": "81414484aacb84c6",
+    "type": "split",
+    "children": [
+      {
+        "id": "199fae3c7ef893dd",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "cac8bfdcc4b32f7f",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Backend-engineering/5 backend execuation pattern/2-How-Backends-Accept-Connections/Backend Execution Patterns — Part 2.md",
+                "mode": "preview",
+                "source": true
+              },
+              "icon": "lucide-file",
+              "title": "Backend Execution Patterns — Part 2"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "a73f57c8f1e66c34",
+    "type": "split",
+    "children": [
+      {
+        "id": "3a80501814f23dc1",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "0bd3b0bf5b101287",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "3ece25786a03d205",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "database",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "e5822bc282fa05d1",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 231.1999969482422
+  },
+  "right": {
+    "id": "a93dce0b73208406",
+    "type": "split",
+    "children": [
+      {
+        "id": "a2f41110e182c3a1",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "911fd523b9562546",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "TODO & Info.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks for TODO & Info"
+            }
+          },
+          {
+            "id": "d961e5cb942cb658",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "TODO & Info.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links from TODO & Info"
+            }
+          },
+          {
+            "id": "8b0bd6c6b3f8244b",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "2a3b3863a9d3dcd7",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "TODO & Info.md"
+              },
+              "icon": "lucide-list",
+              "title": "Outline of TODO & Info"
+            }
+          },
+          {
+            "id": "d821e41bc17e0c93",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "2864b73a378848f9",
+            "type": "leaf",
+            "state": {
+              "type": "git-view",
+              "state": {},
+              "icon": "lucide-ghost",
+              "title": "git-view"
+            }
+          }
+        ],
+        "currentTab": 5
+      }
+    ],
+    "direction": "horizontal",
+    "width": 668,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "bases:Create new base": false,
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "pdf-plus:PDF++: Toggle auto-copy": false,
+      "pdf-plus:PDF++: Toggle auto-focus": false,
+      "pdf-plus:PDF++: Toggle auto-paste": false,
+      "code-files:Create Code File": false,
+      "obsidian-shellcommands:Shell commands: Custom variables": false
+    }
+  },
+  "active": "cac8bfdcc4b32f7f",
+  "lastOpenFiles": [
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/llm-deep-dive-learning-notes.md",
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/08_rlhf_and_llm_ecosystem_summary.png",
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/07_alphago_parallel_and_search.png",
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/06_reinforcement_learning_and_deepseek_r1.png",
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/05_knowledge_of_self_and_reasoning_tokens.png",
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/04_working_memory_tools_and_hallucinations.png",
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/03_supervised_fine_tuning_sft.png",
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/02_neural_network_architecture_and_base_models.png",
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/01_pretraining_data_and_tokenization.png",
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images",
+    "AI-Agent/1.Universal-AI-Agent-Blueprint.md",
+    "Backend-engineering/5 backend execuation pattern/Backend Execution Patterns — Part 1.md",
+    "OS/Process/1-Program vs Process.md",
+    "Backend-engineering/4 Many ways of HTTPS/1.Many-Ways-of-HTTPS.md",
+    "Database(CMU-lecture-wise)/CMU Intro to Database Systems/#01 - Relational Model & Algebra.md",
+    "conflict-files-obsidian-git.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/examples/train_and_inspect.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/minitokenizer/base.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/examples/inspect_tokenizer.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/examples/experiment_report.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/examples/benchmark.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/tests/test_gpt2_compatibility.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/tests/test_tokenizer.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/minitokenizer/__init__.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/minitokenizer/regex_tokenizer.py",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/README.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/LECTURE_8_FINAL_REPORT.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/8.3.Build-Your-Own-GPT-Tokenizer.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/1-BPE-and-Tiktoken/code/tiktoken-repo/README.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/1-BPE-and-Tiktoken/code/tiktoken-repo/perf.svg",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/1-BPE-and-Tiktoken/code/tiktoken-repo/CHANGELOG.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/1-BPE-and-Tiktoken/8.2.Tokenization-Edge-Cases-and-Algorithms.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/1-BPE-and-Tiktoken/8.1.Tiktoken-Internals-in-JS.md",
+    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/1-BPE-and-Tiktoken/8.0.Byte-Pair-Encoding-BPE.md",
+    "Database(CMU-lecture-wise)/CMU Intro to Database Systems/#02 - Modern SQL.md",
+    "Database(CMU-lecture-wise)/CMU Intro to Database Systems/#03 - Database Storage.md",
+    "Database/Database Internal Book version/1-Storage Engine/Storage Engine.md",
+    "Database(CMU-lecture-wise)/CMU Intro to Database Systems/img/fig3-clock-policy.jpg",
+    "Backend-engineering/3-Protocol/13-GraphQL-Protocol/13-GraphQL-Protocol.md",
+    "Backend-engineering/3-Protocol/12-WebRTC-Protocol/12-WebRTC-Protocol.md",
+    "Backend-engineering/3-Protocol/11-gRPC-Protocol/11-gRPC-Protocol.md",
+    "Backend-engineering/3-Protocol/10-HTTP3-Protocol/10-HTTP3-Protocol.md",
+    "Backend-engineering/3-Protocol/9-HTTP2-Protocol/9-HTTP2-Protocol.md",
+    "Backend-engineering/3-Protocol/8-HTTP-Protocol/8-HTTP-Protocol.md",
+    "Backend-engineering/3-Protocol/7-WebSockets-Protocol/7-WebSockets-Protocol.md",
+    "Backend-engineering/3-Protocol/6-TLS-Protocol/6-TLS-Protocol.md",
+    "Untitled.canvas",
+    "Untitled 2.canvas",
+    "Untitled 1.canvas"
+  ]
+}
