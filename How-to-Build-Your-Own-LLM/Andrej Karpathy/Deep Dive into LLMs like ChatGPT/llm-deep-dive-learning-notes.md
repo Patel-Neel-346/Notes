@@ -21,11 +21,11 @@ related:
 >
 > These notes walk through the complete modern LLM pipeline: **Pretraining** (internet simulator) → **Supervised Fine-Tuning** (conversational assistant) → **RL & Test-Time Compute** (reasoning models like DeepSeek-R1) → **RLHF** (human preference alignment).
 
-## 1. Executive Overview & Mental Models
+## 1. Executive Overview & Mental Models *(00:00–01:07)*
 
 Large Language Models (LLMs) represent a fundamental paradigm shift in computational intelligence. Rather than operating as traditional deterministic software or keyword-matching databases, modern LLMs are statistical simulators of human text, constructed through a rigorous, multi-stage machine learning pipeline. Behind the deceptive simplicity of a single prompt box lies a sophisticated neural architecture trained across thousands of GPUs over multiple months.
 
-To build an intuitive mental model, LLM development is best understood as a three-stage evolutionary journey:
+To build an intuitive mental model, the lecture simplifies LLM development into a **three-stage teaching journey** *(real production pipelines often include multiple post-training stages, and RLHF is one preference-based option rather than a mandatory final step for every LLM)*:
 
 1. **Pretraining (Unsupervised / Self-Supervised Learning)**: A massive neural network digests vast swathes of internet data to build a foundational "document simulator" that predicts the next token in a sequence.
 2. **Supervised Fine-Tuning (SFT)**: The raw text simulator is transformed into a helpful, conversational assistant by training on curated human instruction and dialogue datasets.
@@ -39,19 +39,24 @@ To build an intuitive mental model, LLM development is best understood as a thre
 
 ---
 
-## 2. Stage 1 — Pretraining: Building the Foundational Internet Simulator
+## 2. Stage 1 — Pretraining: Building the Foundational Internet Simulator *(01:07–14:28)*
 
 Pretraining is computationally the most expensive and resource-intensive phase of building an LLM. The objective is to take raw, uncurated internet text and convert it into a structured neural representation of language, reasoning, and world knowledge.
 
 ### 2.1 Web-Scale Data Acquisition & Cleaning
 To build models like GPT-4 or Llama 3, AI labs collect raw data reaching into tens of trillions of tokens. Raw internet data, however, is notoriously noisy, containing spam, duplicate pages, boilerplate HTML, and low-quality text.
 
-As documented in open-source pretraining initiatives such as HuggingFace's **FineWeb** dataset, raw web data undergoes a stringent multi-step filtering pipeline:
-* **URL & Text Extraction**: Parsing raw HTML WARC files to extract clean body text while discarding headers, footers, and scripts.
-* **Language Identification**: Filtering out non-target languages or corrupted text character streams using fast classification algorithms.
+As documented in open-source pretraining initiatives such as HuggingFace's **FineWeb** dataset (~**44 TB** of storage, **15 trillion** tokens from sources like **Common Crawl** with ~**2.7 billion** indexed web pages as of 2024), raw web data undergoes a stringent multi-step filtering pipeline:
+* **URL Filtering**: Blocking malware, spam, marketing, and adult domains before ingestion.
+* **URL & Text Extraction**: Parsing raw HTML WARC files to extract clean body text while discarding headers, footers, navigation, ads, and scripts.
+* **Language Identification**: Filtering out non-target languages or corrupted text character streams (e.g., FineWeb's `> 65%` English threshold — a trade-off that affects multilingual strength).
 * **Quality Filtering**: Removing SEO spam, repetitive word sequences, and low-quality automated content using heuristic filters and ML classifiers.
 * **Deduplication**: Utilizing algorithms like MinHash and Locality-Sensitive Hashing (LSH) to remove duplicate web pages across trillions of documents.
+* **PII Removal**: Detecting and stripping Personally Identifiable Information (addresses, Social Security numbers, etc.).
 * **Synthetic Data Integration**: Augmenting raw web crawls with high-quality synthetically generated textbooks, code repositories, and structured reasoning examples.
+
+> [!note] Storage vs. Token Count
+> `44 TB` measures disk storage size; `15 trillion` measures token count after tokenization. They measure different things.
 
 ### 2.2 Tokenization & Byte-Pair Encoding (BPE)
 Neural networks cannot process raw strings directly; text must first be split into numerical identifiers known as **tokens**.
@@ -60,8 +65,9 @@ Neural networks cannot process raw strings directly; text must first be split in
 Raw Text Stream ---> Byte-Pair Encoding (BPE) ---> Sequence of Integer Token IDs ---> Neural Net Embedding
 ```
 
-* **Bytes to Tokens**: Tokenizers operate at a level between individual characters and full words. Using algorithms like Byte-Pair Encoding (BPE), frequent character sequences are merged into single tokens (e.g., `"learning"` might be one token, whereas an unusual technical word might be split into `["tech", "nical"]`).
-* **Vocabulary Expansion**: Early models like GPT-2 used a vocabulary size of ~50,257 tokens. Modern frontiers like GPT-4 and Meta's Llama 3 expand vocabulary sizes to **100,277** and **128,000** tokens respectively, drastically improving compression efficiency for code and non-English languages.
+* **Bits to Bytes to Tokens:** Computers store data as bits (`0`/`1`) grouped into bytes (`8` bits → `2^8 = 256` values, `0–255`). Tokenizers operate between raw bytes and full words using algorithms like Byte-Pair Encoding (BPE), merging frequent sequences into single tokens (e.g., `"learning"` = 1 token; `"technical"` → `["tech", "nical"]`).
+* **Case & Space Sensitivity:** Tokenization is sensitive to capitalization and leading spaces (`"Hello world"` vs. `"hello world"` vs. `"HelloWorld"` produce different IDs). Token IDs (e.g., `[15339, 1917]`) are arbitrary identifiers, not ordered numbers.
+* **Vocabulary Expansion:** Early models like GPT-2 used a vocabulary size of ~50,257 tokens. Newer tokenizers such as OpenAI's `cl100k_base` (`100,256` BPE tokens + special tokens = `100,277` total) and Meta's Llama 3 (`128,000` tokens) expand vocabulary sizes to improve compression efficiency for code and non-English languages. *(Exact vocabulary sizes vary by model generation.)*
 
 ![Stage 1: Pretraining Data & Tokenization](images/01_pretraining_data_and_tokenization.png)
 
@@ -71,29 +77,59 @@ Raw Text Stream ---> Byte-Pair Encoding (BPE) ---> Sequence of Integer Token IDs
 
 ---
 
-## 3. Neural Network Architecture & Mathematical Foundations
+## 3. Neural Network Architecture, Training & Inference *(14:28–31:10)*
 
 ### 3.1 Input/Output Dynamics & Next-Token Prediction
 At its core, a Transformer neural network operates as a probabilistic sequence continuation engine. Given a sequence of input tokens $T = [t_1, t_2, \dots, t_N]$, the network computes a probability distribution over the entire vocabulary $V$ for the next token $t_{N+1}$:
 
 $$P(t_{N+1} \mid t_1, t_2, \dots, t_N) = \text{softmax}(f_\theta(t_1, \dots, t_N))$$
 
-Where $\theta$ represents the trainable weights (parameters) of the network. During generation (inference), the model picks a token from this distribution, appends it to the context, and repeats the process autoregressively.
+Where $\theta$ represents the trainable weights (parameters) of the network.
 
-### 3.2 Parameters as Lossy Compression
-The weights of a model (ranging from 7 billion to over 400 billion parameters) can be conceptualized as a **lossy compression format** of the training internet corpus. 
+### 3.2 Inside the Transformer (Embeddings, Attention, MLP, Logits & Softmax)
+During inference, a Transformer is a **fixed mathematical function**, not a biological brain with persistent internal memory. Inside the network, data flows through:
+- **Token Embeddings:** Each integer token ID is mapped to a dense vector representation before entering the Transformer layers.
+- **Context Length:** The model processes a bounded window of tokens (e.g., `1,024` or `8,000`), not an unlimited history.
+- **Attention Block:** Allows tokens in the context window to exchange information and weigh which earlier tokens matter most.
+- **MLP Block (Multi-Layer Perceptron):** Transforms each token representation independently through learned linear projections and nonlinearities.
+- **Layer Normalization & Intermediate Activations:** Layer normalization keeps numerical values flowing cleanly through the network, producing **intermediate activations** at each layer.
+- **Logits & Softmax:** The final output layer produces raw scores (**logits**) for every token in the vocabulary, and **Softmax** converts those logits into probabilities summing to `1`.
+
+### 3.3 Parameters as Lossy Compression (The DJ Mixing Board Analogy)
+The weights of a model (ranging from 7 billion to over 400 billion parameters) can be conceptualized as a **DJ mixing board** of adjustable knobs and a **lossy compression format** of the training internet corpus. 
+* Training adjusts the weights (not the original documents).
 * Rather than storing exact text copies, the network compresses statistical associations, facts, syntactic rules, and reasoning patterns into floating-point numbers.
 * Standard floating-point precision uses 16-bit representations (BF16/FP16), requiring roughly 2 bytes of storage per parameter (e.g., a 70B parameter model requires ~140 GB of VRAM just to load its weights).
 
+### 3.4 Training & Loss Calculation Walkthrough
+Training teaches the model to assign higher probability to the **target token** (the actual next token in the training corpus):
+
+```text
+Training text -> Input token sequence -> Model predicts next-token probabilities
+-> Compare prediction with target token -> Calculate loss -> Update parameters (optimization step) -> Repeat over batches
+```
+
+- **Target Token:** The actual next token from the training data.
+- **Prediction & Loss:** A numerical measure of prediction error (`Lower loss => Better predictions`).
+- **Batch & Optimization Step:** Processing a group of training sequences in parallel on GPUs to perform one parameter update. In Karpathy's GPT-2 demonstration, each update processes `~1M` tokens in `~7 seconds`, and loss steadily drops over successive updates.
+
+### 3.5 Inference & Autoregressive Sampling
+Unlike training (which updates weights), **inference** keeps weights **fixed** and generates text one token at a time (ChatGPT does *not* train itself when you chat):
+1. The model receives a prefix of tokens.
+2. The Transformer computes **logits** for the next position.
+3. **Softmax** converts logits into a probability distribution.
+4. A token is **sampled** from that distribution *(not always the single highest-probability token — stochastic sampling is why `"The sky is"` can produce `"blue"`, `"clear"`, or `"beautiful"` across runs)*.
+5. The selected token is appended to the input, and the loop repeats until a stop condition.
+
 ![Stage 2: Neural Network Architecture & Base Models](images/02_neural_network_architecture_and_base_models.png)
 
-### 3.3 Visualizers & Open Codebases
+### 3.6 Visualizers & Open Codebases
 * **Transformer 3D Visualizer**: Inspect the inner mathematical layers, attention heads, and matrix multiplications of a live Transformer model in 3D at [bbycroft LLM Visualizer](https://bbycroft.net/llm).
 * **llm.c (Reproducing GPT-2 in C/CUDA)**: Study Andrej Karpathy's lightweight, pure C/CUDA implementation of GPT-2 training at [llm.c GitHub Discussions](https://github.com/karpathy/llm.c/discussions/481).
 
 ---
 
-## 4. Base Model Inference & Industrial Scale (GPT-2 vs. Llama 3.1)
+## 4. Base Model Inference & Industrial Scale (GPT-2 vs. Llama 3.1) *(31:10–59:26)*
 
 ### 4.1 Base Model Behavior vs. Assistant Behavior
 A raw base model fresh out of pretraining is an **internet document simulator**, not a conversational assistant. 
@@ -109,11 +145,12 @@ Because on the internet, that prompt strongly resembles a multi-question geograp
 > [!tip] In-Context Learning in Base Models
 > Even without fine-tuning, a strong base model can already perform tasks like translation or Q&A if you format your prompt as an **incomplete document** (few-shot examples) so that "completing the document" produces the answer.
 
-### 4.2 Industrial Compute & Scaling (Meta Llama 3.1 405B)
-Building state-of-the-art base models requires immense industrial compute resources. As detailed in Meta's Llama 3 technical report:
-* **Dataset Scale**: Trained on over **15 Trillion tokens** of multilingual text and code.
-* **Compute Cluster**: Utilized a dedicated cluster of **16,000 NVIDIA H100 GPUs** interconnected with high-speed InfiniBand networking running continuously for months.
-* **Loss Curves**: Training progress is monitored via cross-entropy loss curves; as compute and tokens scale, loss predictably decreases according to empirical Scaling Laws.
+### 4.2 Industrial Compute & Scaling (GPT-2 vs. Meta Llama 3.1 405B)
+To release or run an open-weight model, you need two things: **(1) architecture code** (the forward pass) and **(2) model weights** (the learned numbers).
+
+- **GPT-2 (2019 — Generative Pre-trained Transformer):** Chosen by Karpathy as a recognizably modern LLM training stack (`1.5–1.6B` parameters, `~100B` training tokens, `1,024` max context length — note that total training tokens processed is distinct from the model's `1,024`-token context window). Karpathy demonstrates visualizing loss updates (`~1M` tokens/update, `~7s`/update, `32,000` steps) on an **8× NVIDIA H100** Lambda node, plus running periodic inference during training to watch generated text evolve from random gibberish into coherent prose.
+- **Llama 3.1 405B:** Trained on **15 Trillion tokens** across **16,000 NVIDIA H100 GPUs** connected with InfiniBand for months; cross-entropy loss drops predictably with scale (**Scaling Laws**).
+- **Memorization, Regurgitation & Cutoff:** Because high-quality sources like **Wikipedia** may be sampled repeatedly, a base model can sometimes regurgitate passages almost verbatim (e.g., reproducing a Wikipedia article on **zebras** when prompted with its opening sentence) — which is memorization rather than true reasoning. Models also cannot know events after their training-data cutoff unless provided in context. Structured prompts like *"Here is my top 10 list of landmarks to see in Paris: 1."* steer base models into list completions.
 
 ### 4.3 Research Papers & Inference Benchmarks
 * **Llama 3 Technical Paper**: Read Meta's comprehensive architecture and scaling paper at [arXiv:2407.21783](https://arxiv.org/abs/2407.21783).
@@ -121,7 +158,7 @@ Building state-of-the-art base models requires immense industrial compute resour
 
 ---
 
-## 5. Stage 2 — Post-Training: Supervised Fine-Tuning (SFT)
+## 5. Stage 2 — Post-Training: Supervised Fine-Tuning (SFT) *(59:26–1:20:30)*
 
 Pretraining produces a powerful document simulator, but turning it into a reliable assistant requires post-training. The first step of post-training is **Supervised Fine-Tuning (SFT)**.
 
@@ -138,9 +175,12 @@ To calculate the area of a circle, use the formula A = π * r^2...<|im_end|>
 ```
 
 ### 5.2 Curating High-Quality Human Datasets
-During SFT, AI labs collect tens of thousands of high-quality conversational transcripts written by human annotators. Annotators are given explicit guidelines to demonstrate helpfulness, harmlessness, clarity, and formatting compliance.
+During SFT, AI labs provide **human data labelers** with detailed written instructions on how an ideal assistant should respond (helpful, harmless, honest, clear, and formatted). Labelers write ideal Q&A and multi-turn dialogue transcripts (modern pipelines also use synthetic/LLM-assisted generation alongside human curation).
 
-By fine-tuning the base model's weights on these conversation transcripts, the network learns to adopt the persona of a helpful AI assistant that answers questions directly rather than continuing the text as a generic document.
+> [!note] Karpathy's Mental Model for SFT
+> *"The assistant is a neural-network simulation of a human data labeler following instructions."*
+
+By fine-tuning the base model's weights on these conversation transcripts, the network learns to adopt the persona of a helpful AI assistant rather than continuing text as a generic internet document.
 
 ![Stage 3: Supervised Fine-Tuning (SFT)](images/03_supervised_fine_tuning_sft.png)
 
@@ -179,19 +219,26 @@ To eliminate hallucinations in mission-critical applications, system developers 
 
 ## 7. System Prompts, Reasoning Tokens & Cognitive Quirks
 
-### 7.1 Knowledge of Self & System Instructions
-Out of the box, a Transformer has no inherent self-awareness or persistent identity. If asked *"Who are you?"*, a newly pretrained model might reply with any identity common in its training data (e.g., *"I am a student at Stanford"* or *"I am ChatGPT"*). 
+### 7.1 Knowledge of Self, System Instructions & Backend Security
+Out of the box, a Transformer has no inherent self-awareness or persistent identity. If asked *"Who are you?"*, a newly pretrained model might reply with any identity common in its training data (e.g., *"I am a student at Stanford"* or *"I am ChatGPT"*).
 
-A model's consistent identity is established entirely through **system prompts** and post-training data alignment that instruct it on how to introduce itself and handle queries about its origins.
+A model's consistent identity is established through **system prompts** (e.g., *"You are Aries, an AI assistant for AIPOS..."*) and post-training alignment.
 
-### 7.2 Models Need Tokens to Think
-Transformers perform a fixed amount of computation (floating-point operations) for every output token generated. Consequently, complex multi-step problems (e.g., hard mental math or logic puzzles) cannot be solved instantly in a single output token.
+> [!warning] System Prompts Are NOT Backend Security
+> Telling an assistant *"Never reveal another business's data"* in the system prompt is **not** sufficient security. In multi-tenant backends (like Aries / AIPOS), your Node.js backend must enforce user authentication, role checks, and business/tenant scope **in code** before returning any database records.
 
-To solve hard problems, the model must emit intermediate reasoning tokens — effectively writing out its "scratchpad" or "chain of thought" token by token:
+### 7.2 Models Need Tokens to Think (and Tools to Compute)
+Transformers perform a fixed amount of computation (FLOPs) for every output token generated. Consider Karpathy's example: *"Emily buys 3 apples and 2 oranges. Each orange costs \$2. Total is \$13. Cost of each apple?"*
+- **Direct one-token answer:** Forces the model to jump straight to `$3` without intermediate compute.
+- **Step-by-step reasoning tokens (`Chain of Thought`):** Writing `3x + 2(2) = 13 → 3x = 9 → x = 3` gives the model intermediate tokens to build on.
+- **Use External Tools (Python / Code):** For exact arithmetic (`apple_price = (13 - 2*2) / 3`) or counting dots/characters (`"strawberry".count("r")`), let **Python/SQL/APIs** do the deterministic work rather than relying on next-token prediction.
 
-$$\text{Prompt} \longrightarrow \text{[Token 1: Step A]} \longrightarrow \text{[Token 2: Step B]} \longrightarrow \text{[Token 3: Final Answer]}$$
-
-If forced to answer immediately without generating intermediate reasoning tokens, the model's accuracy drops sharply.
+| Task | Better Approach |
+| :--- | :--- |
+| Explain a concept / summarize supplied docs | **LLM** (with source context) |
+| Exact math, character counting, dot counting | **Calculator / Python interpreter** |
+| Query business records / check permissions | **SQL + Backend Authorization** |
+| Live / recent information | **Web search / API / RAG** |
 
 ![Stage 5: Knowledge of Self & Reasoning Tokens](images/05_knowledge_of_self_and_reasoning_tokens.png)
 
@@ -211,7 +258,13 @@ The application of RL in post-training depends heavily on whether a problem doma
 * **Verifiable Domains (Math, Code, Games)**: The correctness of an answer can be automatically checked by a computer program (e.g., executing Python code against unit tests, checking a math equation answer, or evaluating a chess move).
 * **Unverifiable Domains (Creative Writing, Tone, Summarization)**: There is no objective mathematical check; evaluation requires subjective human judgment.
 
-### 8.2 Emergent Reasoning via RL (DeepSeek-R1)
+### 8.2 Emergent Reasoning via RL (DeepSeek-R1 & The Textbook Analogy)
+Karpathy compares the full LLM training journey to how students learn from a textbook:
+- **Pre-training:** Reading explanations and background knowledge.
+- **Supervised Fine-Tuning (SFT):** Studying worked examples (imitating experts; SFT gives RL a strong starting format).
+- **Reinforcement Learning (RL):** Solving practice problems independently (generating multiple candidate solutions A/B/C/D, rewarding the ones that pass verification, and improving through trial and error).
+- **RLHF:** Receiving subjective feedback on writing quality and tone.
+
 In verifiable domains, models can be trained using pure Reinforcement Learning without requiring human-written step-by-step solutions. As demonstrated in the **DeepSeek-R1** milestone:
 * **Reward Mechanism**: The model is given a complex math problem and rewarded solely based on whether its final answer is correct ($+1$) or incorrect ($0$).
 * **Emergent Chain of Thought**: To maximize its reward over thousands of RL iterations, the model spontaneously learns to generate internal reasoning tokens wrapped in `<think>...</think>` tags.
@@ -285,9 +338,13 @@ With the proliferation of open-weight models (e.g., Llama 3, DeepSeek-R1, Mistra
 * **Video Source**: Watch Andrej Karpathy's full 3-hour masterclass on YouTube at [Deep Dive into LLMs Video](https://www.youtube.com/watch?v=7xTGNNLPyMI&t=4524s).
 * **Excalidraw Diagram File**: Access the complete interactive vector diagram built during the video at [Excalidraw Google Drive File](https://drive.google.com/file/d/1EZh50-B77kX714j-FkZ6v1k6-h2kG6b3/view).
 
+### 11.4 Future Capabilities Previewed
+- **Native Multimodal Models:** Moving beyond text-only tokens to natively understand and generate **Audio**, **Images**, **Video**, and **Physical/Robotics** actions.
+- **Long-Running Tasks:** Larger context windows alone aren't enough; future agents need persistent state, progress tracking, and multi-step execution over long horizons.
+
 ---
 
-## 12. Complete Masterclass Pipeline Matrix
+## 12. Complete Masterclass Pipeline Matrix, ChatGPT Flow & Backend Mapping
 
 To summarize the entire 3-hour deep dive, the table below synthesizes the key characteristics, objectives, data types, and compute profiles across every phase of the LLM creation pipeline:
 
@@ -301,12 +358,33 @@ To summarize the entire 3-hour deep dive, the table below synthesizes the key ch
 | **6. Reinforcement Learning (RL)** | Verifiable math/code problems | Outcome rewards & emergent chain of thought | Reasoning Models (DeepSeek-R1) | Unlock autonomous multi-step reasoning & self-correction |
 | **7. RLHF** | Pairwise human preference rankings | Reward modeling & PPO/DPO optimization | Aligned Commercial Assistant | Align model tone, safety, and subjective helpfulness |
 
+### 12.1 Grand Summary: What Happens When You Send a Message to ChatGPT?
+```text
+1. User Message -> 2. Tokenization (IDs) -> 3. Context Prep (System + History + Query)
+-> 4. Transformer Inference (fixed weights) -> 5. Next-Token Probabilities -> 6. Sampling
+-> 7. Repeat Autoregressively -> 8. Detokenization (IDs -> Text) -> 9. Display Response
+```
+
+### 12.2 How This Connects to Backend Engineering (Aries / AIPOS)
+| Lecture Concept | Backend Engineering Application |
+| :--- | :--- |
+| **Tokenization & Context Window** | Token counting, context budgeting, conversation history trimming |
+| **Inference & SFT** | OpenAI / Gemini API calls, assistant persona & formatting |
+| **System Messages** | App-level instructions *(never a replacement for RBAC/tenant auth!)* |
+| **Hallucinations & Working Memory** | RAG grounding, source citations, live DB context |
+| **Tool Use & Jagged Intelligence** | Function calling (SQL/APIs), deterministic math/code, strict evals |
+
 ---
 
-## 13. Quick Self-Check Questions
+## 13. Quick Self-Check Questions (`10` Questions)
 
-1. Why does a raw **base model** sometimes respond to a question by generating *more questions* instead of answering?
-2. What is the difference between **Parametric Memory** (hard drive) and **Working Memory** (RAM), and how do **RAG** and **Tools** reduce hallucinations?
-3. Why do LLMs struggle with counting `'r'`s in `"strawberry"` or comparing `9.11` vs. `9.9` without tools or reasoning tokens?
-4. Why can **verifiable RL** (like DeepSeek-R1 on math/code) run much longer and discover emergent `<think>` strategies, whereas **RLHF** suffers from reward hacking if pushed too far?
-5. What is the difference between **training-time compute** and **test-time compute** (the AlphaGo parallel)?
+1. Why can't neural networks directly process ordinary human-readable text?
+2. Why do we use **Byte-Pair Encoding (BPE)** instead of raw characters or whole-word dictionaries?
+3. What is the purpose of **next-token prediction** during pretraining?
+4. What is the difference between **weights** (parameters) and **embeddings**?
+5. Why does a raw **base model** sometimes respond to a question by generating *more questions* instead of answering?
+6. What is the difference between **Parametric Memory** (hard drive) and **Working Memory** (RAM), and why do LLMs **hallucinate**?
+7. Why do LLMs struggle with counting `'r'`s in `"strawberry"` or comparing `9.11` vs. `9.9` without tools or reasoning tokens?
+8. Why are **intermediate reasoning tokens** (`<think>...</think>`) useful, and why should Python/SQL handle exact calculations?
+9. What is the difference between **SFT** (imitation) and **RL** (practice + rewards), and what is **test-time compute** (AlphaGo parallel)?
+10. Why is **RLHF** harder to optimize long-term (reward hacking) than verifiable mathematical/code RL?
