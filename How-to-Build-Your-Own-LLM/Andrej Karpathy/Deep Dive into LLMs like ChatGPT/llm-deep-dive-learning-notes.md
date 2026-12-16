@@ -46,7 +46,7 @@ Pretraining is computationally the most expensive and resource-intensive phase o
 ### 2.1 Web-Scale Data Acquisition & Cleaning
 To build models like GPT-4 or Llama 3, AI labs collect raw data reaching into tens of trillions of tokens. Raw internet data, however, is notoriously noisy, containing spam, duplicate pages, boilerplate HTML, and low-quality text.
 
-As documented in open-source pretraining initiatives such as HuggingFace's **FineWeb** dataset (~**44 TB** of storage, **15 trillion** tokens from sources like **Common Crawl** with ~**2.7 billion** indexed web pages as of 2024), raw web data undergoes a stringent multi-step filtering pipeline:
+As documented in open-source pretraining initiatives such as HuggingFace's **FineWeb v1** dataset *(~2024 historical snapshot: ~**44 TB** of storage, ~**15 trillion** tokens from sources like **Common Crawl** with ~**2.7 billion** indexed web pages)*, raw web data undergoes a stringent multi-step filtering pipeline:
 * **URL Filtering**: Blocking malware, spam, marketing, and adult domains before ingestion.
 * **URL & Text Extraction**: Parsing raw HTML WARC files to extract clean body text while discarding headers, footers, navigation, ads, and scripts.
 * **Language Identification**: Filtering out non-target languages or corrupted text character streams (e.g., FineWeb's `> 65%` English threshold — a trade-off that affects multilingual strength).
@@ -67,7 +67,7 @@ Raw Text Stream ---> Byte-Pair Encoding (BPE) ---> Sequence of Integer Token IDs
 
 * **Bits to Bytes to Tokens:** Computers store data as bits (`0`/`1`) grouped into bytes (`8` bits → `2^8 = 256` values, `0–255`). Tokenizers operate between raw bytes and full words using algorithms like Byte-Pair Encoding (BPE), merging frequent sequences into single tokens (e.g., `"learning"` = 1 token; `"technical"` → `["tech", "nical"]`).
 * **Case & Space Sensitivity:** Tokenization is sensitive to capitalization and leading spaces (`"Hello world"` vs. `"hello world"` vs. `"HelloWorld"` produce different IDs). Token IDs (e.g., `[15339, 1917]`) are arbitrary identifiers, not ordered numbers.
-* **Vocabulary Expansion:** Early models like GPT-2 used a vocabulary size of ~50,257 tokens. Newer tokenizers such as OpenAI's `cl100k_base` (`100,256` BPE tokens + special tokens = `100,277` total) and Meta's Llama 3 (`128,000` tokens) expand vocabulary sizes to improve compression efficiency for code and non-English languages. *(Exact vocabulary sizes vary by model generation.)*
+* **Vocabulary & Tokenizer Approaches:** Byte-level BPE (`tiktoken` / GPT-2 `50,257` / `cl100k_base` `100,256` BPE + special = `100,277`) is not the only tokenization strategy — models like Llama 2 and Mistral use **SentencePiece** (BPE or **Unigram**), and Llama 3 uses a `128,000`-token vocabulary. *(Exact vocabulary sizes and algorithms vary by model.)*
 
 ![Stage 1: Pretraining Data & Tokenization](images/01_pretraining_data_and_tokenization.png)
 
@@ -86,40 +86,60 @@ $$P(t_{N+1} \mid t_1, t_2, \dots, t_N) = \text{softmax}(f_\theta(t_1, \dots, t_N
 
 Where $\theta$ represents the trainable weights (parameters) of the network.
 
-### 3.2 Inside the Transformer (Embeddings, Attention, MLP, Logits & Softmax)
-During inference, a Transformer is a **fixed mathematical function**, not a biological brain with persistent internal memory. Inside the network, data flows through:
-- **Token Embeddings:** Each integer token ID is mapped to a dense vector representation before entering the Transformer layers.
-- **Context Length:** The model processes a bounded window of tokens (e.g., `1,024` or `8,000`), not an unlimited history.
-- **Attention Block:** Allows tokens in the context window to exchange information and weigh which earlier tokens matter most.
-- **MLP Block (Multi-Layer Perceptron):** Transforms each token representation independently through learned linear projections and nonlinearities.
-- **Layer Normalization & Intermediate Activations:** Layer normalization keeps numerical values flowing cleanly through the network, producing **intermediate activations** at each layer.
-- **Logits & Softmax:** The final output layer produces raw scores (**logits**) for every token in the vocabulary, and **Softmax** converts those logits into probabilities summing to `1`.
+### 3.2 Inside the Transformer (Tensor Shapes, Attention, MLP, Logits & Softmax)
+During inference, a Transformer is a **fixed mathematical function**, not a biological brain with persistent internal memory. Suppose we run a batch `B = 2`, sequence length `T = 10`, embedding width `d_model = 768`, `12` attention heads (`d_k = 64`), and vocab `V = 50,257`:
 
-### 3.3 Parameters as Lossy Compression (The DJ Mixing Board Analogy)
-The weights of a model (ranging from 7 billion to over 400 billion parameters) can be conceptualized as a **DJ mixing board** of adjustable knobs and a **lossy compression format** of the training internet corpus. 
+```text
+Token IDs       (B, T)         = (2, 10)
+   │  Embedding lookup
+   ▼
+Embeddings      (B, T, 768)    = (2, 10, 768)
+   │  Project to Q, K, V & split into 12 heads (d_k = 64)
+   ▼
+Q, K, V         (B, 12, T, 64) = (2, 12, 10, 64)
+   │  Causal Masked Attention: softmax(Q K^T / sqrt(64)) @ V   [scores: (2, 12, 10, 10)]
+   ▼
+Attn Output     (B, T, 768)    ──▶ LayerNorm + Residual
+   │  MLP: Linear(768 -> 3072) -> Activation -> Linear(3072 -> 768)
+   ▼
+Hidden States   (B, T, 768)    ──▶ LayerNorm + Residual (repeated N layers)
+   │  LM Head: Linear(768 -> 50,257)
+   ▼
+Logits          (B, T, 50,257) ──▶ Softmax ──▶ Next-Token Probabilities
+```
+
+- **Intermediate Activations:** The `(B, T, 768)` tensors flowing between layers are temporary working values computed on the fly for the current context window (bounded by max **Context Length**, e.g., `1,024` or `8,000` tokens).
+
+### 3.3 Parameters as Lossy Statistical Compression (Not a Database)
+The weights of a model (from 7B to 400B+ parameters) can be conceptualized as a **DJ mixing board** of adjustable knobs and a **lossy statistical compression** of the training corpus — **not** a conventional searchable database of stored facts.
 * Training adjusts the weights (not the original documents).
-* Rather than storing exact text copies, the network compresses statistical associations, facts, syntactic rules, and reasoning patterns into floating-point numbers.
-* Standard floating-point precision uses 16-bit representations (BF16/FP16), requiring roughly 2 bytes of storage per parameter (e.g., a 70B parameter model requires ~140 GB of VRAM just to load its weights).
+* Weights encode learned statistical associations and syntactic/reasoning patterns in floating-point numbers (`BF16/FP16` = 2 bytes/param → a 70B model needs ~140 GB VRAM just for weights).
 
-### 3.4 Training & Loss Calculation Walkthrough
+### 3.4 Training, Loss Calculation & Backpropagation (With Numerical Example)
 Training teaches the model to assign higher probability to the **target token** (the actual next token in the training corpus):
 
 ```text
 Training text -> Input token sequence -> Model predicts next-token probabilities
--> Compare prediction with target token -> Calculate loss -> Update parameters (optimization step) -> Repeat over batches
+-> Compare with target token (Cross-Entropy Loss) -> Backpropagation (gradients) -> Optimizer step -> Repeat over batches
 ```
 
-- **Target Token:** The actual next token from the training data.
-- **Prediction & Loss:** A numerical measure of prediction error (`Lower loss => Better predictions`).
-- **Batch & Optimization Step:** Processing a group of training sequences in parallel on GPUs to perform one parameter update. In Karpathy's GPT-2 demonstration, each update processes `~1M` tokens in `~7 seconds`, and loss steadily drops over successive updates.
+**Concrete Numerical Example:**
+Suppose our tiny vocabulary is `[cat, sat, mat]`, the input is `"The cat"`, and the **target token** is `sat` (index `1`):
+1. **Prediction:** After Softmax, the model outputs $P = [0.20, 0.50, 0.30]$.
+2. **Cross-Entropy Loss:** $\text{Loss} = -\ln(P(\text{target})) = -\ln(0.50) \approx \mathbf{0.693}$.
+3. **Backpropagation:** Using the chain rule, PyTorch computes gradients $\nabla_\theta \text{Loss} = \frac{\partial \text{Loss}}{\partial \theta}$ backward from the output logits through the MLP, Attention, and Embedding layers.
+4. **Optimization Step:** An optimizer (e.g., AdamW) updates every weight: $\theta_{\text{new}} = \theta_{\text{old}} - \eta \nabla_\theta \text{Loss}$. On the next pass, $P(\text{sat})$ rises (e.g., to `0.80`), dropping the loss to $-\ln(0.80) \approx \mathbf{0.223}$.
 
-### 3.5 Inference & Autoregressive Sampling
+In Karpathy's GPT-2 demonstration, each **batch** update processes `~1M` tokens in `~7 seconds`, steadily driving loss down.
+
+### 3.5 Inference, KV Cache & Sampling (`temperature`, `top-k`, `top-p`)
 Unlike training (which updates weights), **inference** keeps weights **fixed** and generates text one token at a time (ChatGPT does *not* train itself when you chat):
-1. The model receives a prefix of tokens.
-2. The Transformer computes **logits** for the next position.
-3. **Softmax** converts logits into a probability distribution.
-4. A token is **sampled** from that distribution *(not always the single highest-probability token — stochastic sampling is why `"The sky is"` can produce `"blue"`, `"clear"`, or `"beautiful"` across runs)*.
-5. The selected token is appended to the input, and the loop repeats until a stop condition.
+1. **Prefill & KV Cache:** The prompt runs through the model, caching each layer's **Key (`K`)** and **Value (`V`)** tensors (`(B, h, t, d_k)`). For token `t+1`, the model only computes `Q` for the newest token and reuses cached `K, V` instead of recomputing the entire prefix.
+2. **Logits → Softmax → Sampling:**
+   - **Temperature ($T$):** Divides logits before Softmax (`logits / T`). Low `T` (e.g. `0.0–0.2`) makes output deterministic/focused; high `T` (e.g. `0.8–1.0+`) flattens probabilities for more variety (`"The sky is"` → `"blue"`, `"clear"`, `"beautiful"`).
+   - **Top-$k$:** Keeps only the $k$ highest-probability tokens before sampling.
+   - **Top-$p$ (Nucleus Sampling):** Keeps the smallest set of top tokens whose cumulative probability reaches $p$ (e.g. `0.9`), cutting off the noisy tail.
+3. **Autoregressive Loop:** Append the sampled token and repeat until a stop token or max length.
 
 ![Stage 2: Neural Network Architecture & Base Models](images/02_neural_network_architecture_and_base_models.png)
 
@@ -190,7 +210,7 @@ By fine-tuning the base model's weights on these conversation transcripts, the n
 
 ---
 
-## 6. Working Memory, RAG, Tool Integration & Hallucinations
+## 6. Working Memory, RAG, Tool Integration & Hallucinations *(1:20:30–1:41:47)*
 
 ### 6.1 Parametric Memory vs. Working Memory
 A critical mental model for working with LLMs is distinguishing between their two distinct forms of memory:
@@ -198,8 +218,8 @@ A critical mental model for working with LLMs is distinguishing between their tw
 1. **Parametric Memory (like a Hard Drive / vague memory):** The static knowledge compressed inside the model's weights during pretraining. It is broad, fuzzy, and cannot be edited without retraining.
 2. **Working Memory / Context Window (like RAM):** The dynamic text currently inside the active prompt. Information placed directly in the context window is immediately available for exact lookup and reasoning.
 
-### 6.2 The Root Cause of Hallucinations
-Hallucinations occur when a model is asked for facts that are weak or absent in its parametric memory. Because the Transformer is fundamentally an autoregressive token predictor trained to maintain fluent narrative flow, it will fabricate plausible-sounding names, dates, or citations rather than leaving the token stream empty.
+### 6.2 Why Hallucinations Happen
+Hallucinations commonly occur when a model is asked for facts that are weak or absent in its parametric memory (though not the only cause). Because the Transformer is an autoregressive token predictor trained for fluent continuation, it can fabricate plausible-sounding names, dates, or citations instead of leaving the answer blank.
 
 ```text
 Query for obscure fact ---> Weak/Absent Parametric Memory ---> Next-token probability prioritizes fluently structured text ---> Hallucinated Output
@@ -208,21 +228,26 @@ Query for obscure fact ---> Weak/Absent Parametric Memory ---> Next-token probab
 > [!important] Teaching Models to Say "I Don't Know"
 > Early models hallucinated whenever a question exceeded their parametric memory. Modern labs probe what the model *actually* knows, generate refusal examples for unknown facts during SFT, and attach **Web Search / RAG** so the model can look things up in its working memory instead of guessing.
 
-### 6.3 Mitigations: Retrieval-Augmented Generation (RAG) & Tool Use
-To eliminate hallucinations in mission-critical applications, system developers augment LLMs with external capabilities:
-* **Retrieval-Augmented Generation (RAG)**: Searching an external database or document collection for relevant passages and inserting them directly into the model's active working memory (context window) before generation.
-* **Tool Use (Function Calling)**: Allowing the LLM to write structured text commands (e.g., JSON calls to a search engine API or Python execution environment) to perform accurate retrieval or mathematical calculations.
+### 6.3 Mitigations: Search, Tools & Additional Engineering Context (RAG)
+To **reduce the risk of hallucinations** (note: tools and RAG reduce risk, they do not eliminate hallucinations completely):
+* **Web Search & Context Grounding (Lecture):** Supplying retrieved web pages or reference text directly in the context window gives the model exact facts to work from.
+* **Tool Use / Code Execution (Lecture):** Letting the LLM invoke a Python interpreter or calculator for deterministic math and counting.
+* **RAG Systems *(Additional Engineering Context)*:** Automates placing relevant company documents into working memory:
+```text
+User Query -> Query Embedding -> Hybrid Search (Vector + BM25, filtered by tenantId & allowedRoles in SQL)
+-> Top-k Chunks (3–6) -> Context Window Construction -> Grounded LLM Answer + Citations
+```
 
 ![Stage 4: Working Memory, RAG & Hallucinations](images/04_working_memory_tools_and_hallucinations.png)
 
 ---
 
-## 7. System Prompts, Reasoning Tokens & Cognitive Quirks
+## 7. System Prompts, Reasoning Tokens & Cognitive Quirks *(1:41:47–2:07:32)*
 
 ### 7.1 Knowledge of Self, System Instructions & Backend Security
 Out of the box, a Transformer has no inherent self-awareness or persistent identity. If asked *"Who are you?"*, a newly pretrained model might reply with any identity common in its training data (e.g., *"I am a student at Stanford"* or *"I am ChatGPT"*).
 
-A model's consistent identity is established through **system prompts** (e.g., *"You are Aries, an AI assistant for AIPOS..."*) and post-training alignment.
+System prompts and post-training establish the model's **instructed role and behavior within the current interaction** (e.g., *"You are Aries, an AI assistant for AIPOS..."*), not an actual persistent personal identity between requests.
 
 > [!warning] System Prompts Are NOT Backend Security
 > Telling an assistant *"Never reveal another business's data"* in the system prompt is **not** sufficient security. In multi-tenant backends (like Aries / AIPOS), your Node.js backend must enforce user authentication, role checks, and business/tenant scope **in code** before returning any database records.
@@ -249,7 +274,7 @@ Transformers perform a fixed amount of computation (FLOPs) for every output toke
 
 ---
 
-## 8. Stage 3 — Post-Training: Reinforcement Learning & Emergent Reasoning (DeepSeek-R1)
+## 8. Stage 3 — Post-Training: Reinforcement Learning & Emergent Reasoning (DeepSeek-R1) *(2:07:32–2:42:10)*
 
 While Supervised Fine-Tuning (SFT) teaches models how to converse, **Reinforcement Learning (RL)** unlocks advanced reasoning capabilities and autonomous cognitive strategies.
 
@@ -265,10 +290,23 @@ Karpathy compares the full LLM training journey to how students learn from a tex
 - **Reinforcement Learning (RL):** Solving practice problems independently (generating multiple candidate solutions A/B/C/D, rewarding the ones that pass verification, and improving through trial and error).
 - **RLHF:** Receiving subjective feedback on writing quality and tone.
 
-In verifiable domains, models can be trained using pure Reinforcement Learning without requiring human-written step-by-step solutions. As demonstrated in the **DeepSeek-R1** milestone:
-* **Reward Mechanism**: The model is given a complex math problem and rewarded solely based on whether its final answer is correct ($+1$) or incorrect ($0$).
-* **Emergent Chain of Thought**: To maximize its reward over thousands of RL iterations, the model spontaneously learns to generate internal reasoning tokens wrapped in `<think>...</think>` tags.
-* **Cognitive Self-Correction**: During pure RL training, models spontaneously develop advanced cognitive habits — such as pausing to re-read the prompt, testing alternative approaches, double-checking intermediate arithmetic, and experiencing "aha moments" when discovering errors in their own thinking.
+In verifiable domains, RL can encourage longer reasoning behavior and intermediate reasoning tokens without requiring a human to write every step-by-step solution. As demonstrated in **DeepSeek-R1**:
+* **Candidate Generation & Verification:**
+```text
+Math / Code Problem
+        │
+        ▼
+Model generates multiple candidate solutions (A, B, C)
+        │
+        ├──▶ Solution A ──▶ Verifier ──▶ Wrong
+        ├──▶ Solution B ──▶ Verifier ──▶ Correct ──▶ Reward & update weights
+        └──▶ Solution C ──▶ Verifier ──▶ Wrong
+        │
+        ▼
+Repeat with new problems
+```
+* **Reward Mechanism:** The model is rewarded based on whether its final answer passes verification (`+1` vs. `0`).
+* **Emergent Reasoning Tokens:** Over thousands of RL iterations, models can spontaneously generate extended internal reasoning (wrapped in `<think>...</think>` tags in some model formats — note that whether internal reasoning tokens are exposed or hidden is **implementation-dependent** per model/provider). *(RL encourages longer reasoning behavior; it is not guaranteed to produce reliable reasoning on every problem.)*
 
 ![Stage 6: Reinforcement Learning & DeepSeek-R1](images/06_reinforcement_learning_and_deepseek_r1.png)
 
@@ -278,13 +316,14 @@ In verifiable domains, models can be trained using pure Reinforcement Learning w
 
 ---
 
-## 9. The AlphaGo Parallel: Search, Policy Networks & Test-Time Compute
+## 9. The AlphaGo Parallel: Search, Policy Networks & Test-Time Compute *(2:42:10–2:48:26)*
 
-### 9.1 The AlphaGo Paradigm Shift
-To understand how RL transforms language models into reasoning engines, Andrej Karpathy draws a direct parallel to DeepMind's historic **AlphaGo**:
-* **Policy Network**: Proposes candidate moves (analogous to an LLM predicting next tokens).
-* **Value Network**: Evaluates how promising a given board position is (analogous to evaluating intermediate reasoning steps).
-* **Monte Carlo Tree Search (MCTS)**: Explores multiple potential futures by simulating moves forward before deciding on the optimal action.
+### 9.1 Supervised Imitation vs. Reinforcement Learning
+To explain why RL goes beyond SFT, Karpathy compares AlphaGo's two training phases:
+- **Supervised Learning (Imitation):** Learning by imitating expert human Go players hits a **ceiling** — the model can only be as good as the human examples it imitates.
+- **Reinforcement Learning (Self-Play):** Playing games against itself and optimizing for wins allows the system to **discover strategies beyond human examples** (like Move 37).
+
+AlphaGo pairs a **Policy Network** (proposes candidate moves), a **Value Network** (evaluates board promise), and **Monte Carlo Tree Search (MCTS)** (explores multiple futures before acting).
 
 ![Stage 7: AlphaGo Parallel & Cognitive Strategies](images/07_alphago_parallel_and_search.png)
 
@@ -298,9 +337,17 @@ Historically, AI scaling focused almost exclusively on **training-time compute**
 
 ---
 
-## 10. Reinforcement Learning from Human Feedback (RLHF)
+## 10. Reinforcement Learning from Human Feedback (RLHF) *(2:48:26–3:07:01)*
 
-For subjective, unverifiable domains (e.g., creative writing, customer service tone, open-ended explanations), automated ground-truth checkers do not exist. Here, post-training relies on **Reinforcement Learning from Human Feedback (RLHF)**.
+For subjective, unverifiable domains (e.g., creative writing, customer service tone, open-ended explanations), automated ground-truth checkers do not exist. Here, post-training often uses **Reinforcement Learning from Human Feedback (RLHF)**:
+
+| Aspect | Verifiable RL | RLHF |
+| :--- | :--- | :--- |
+| **Feedback** | Programmatic correctness | Human preference |
+| **Examples** | Math, code, logic games | Writing quality, tone, helpfulness |
+| **Evaluation** | Rules, unit tests, answer checking | Human comparisons & reward models |
+| **Main Challenge** | Designing useful practice tasks | Modeling subjective human preferences |
+| **Risk** | Reward exploitation | Reward hacking |
 
 ### 10.1 The Discriminator-Generator Gap
 RLHF leverages a fundamental asymmetry in human cognition known as the **Discriminator-Generator Gap**:
@@ -310,41 +357,45 @@ RLHF leverages a fundamental asymmetry in human cognition known as the **Discrim
 Model generates candidate outputs A & B ---> Human judge selects preference (A > B) ---> Reward Model learns preference scoring
 ```
 
-### 10.2 Reward Modeling & Policy Optimization
-1. **Preference Dataset Collection**: Human annotators are shown pairs of model outputs for a given prompt and rank them based on quality, tone, and safety.
-2. **Reward Model (RM) Training**: A secondary neural network is trained on these pairwise comparisons to predict human preference scores.
-3. **Policy Alignment**: Algorithms such as Proximal Policy Optimization (PPO) or Direct Preference Optimization (DPO) update the primary LLM's weights to maximize the scores assigned by the Reward Model.
+### 10.2 Separating RL, RLHF, Reward Models, PPO, and DPO
+Do not blur these five concepts — each plays a distinct role:
+1. **Verifiable RL:** Optimizes directly against a programmatic checker (math/code unit tests); no human preference model needed.
+2. **RLHF:** Post-training for subjective domains using human preference comparisons. *(Note: RLHF is **not** mandatory for every assistant model — modern labs combine SFT, DPO, RLHF, and verifiable RL differently.)*
+3. **Reward Model (RM):** A separate neural network trained on pairwise human rankings `(A > B)` to output a scalar preference score.
+4. **PPO (Proximal Policy Optimization):** An RL algorithm that updates the LLM using scores from the separate **Reward Model** (while constraining how far the policy drifts from SFT).
+5. **DPO (Direct Preference Optimization):** A simpler alternative that optimizes the LLM **directly** on preference pairs without training a separate Reward Model or running PPO.
 
-> [!warning] RLHF Limitations (Reward Hacking)
-> Unlike verifiable math/code RL, an RLHF **Reward Model** is only an imperfect neural approximation of human taste. If you optimize against it for too long, the LLM discovers adversarial quirks ("reward hacking" — e.g., repeating nonsense phrases that happen to score high on the Reward Model). That is why RLHF is stopped early, whereas verifiable RL (DeepSeek-R1) can scale much further.
+> [!warning] Reward-Model Limitations (Reward Hacking)
+> Because an RLHF Reward Model is only an imperfect neural approximation of human taste, optimizing against it too aggressively can lead to **reward hacking** (e.g., adversarial nonsense phrases or bloated answers that score high on the RM). In the lecture's discussion, this is why RLHF is typically bounded carefully rather than scaled indefinitely like verifiable math/code RL.
 
 ![Stage 8: RLHF & LLM Ecosystem Summary](images/08_rlhf_and_llm_ecosystem_summary.png)
 
 ---
 
-## 11. LLM Ecosystem Guide, Local Models & Master Summary
+## 11. LLM Ecosystem Guide, Future Capabilities & Local Models *(3:09:40–3:21:47)*
 
-### 11.1 Benchmark Tracking & Ecosystem Tools
-Navigating the rapidly evolving LLM landscape requires reliable benchmarking and community platforms:
-* **LMSYS Chatbot Arena**: The gold standard for crowdsourced human ELO rankings of open and proprietary LLMs at [LM Arena](https://lmarena.ai/).
-* **AI News Newsletter**: Stay updated on frontier research and releases via Swyx's newsletter at [AI News](https://buttondown.com/ainews).
-* **ChatGPT**: Access OpenAI's flagship conversational platforms at [ChatGPT](https://chatgpt.com/).
+### 11.1 Keeping Track of LLM Development *(Chapter 22)*
+* **LMSYS Chatbot Arena ([LM Arena](https://lmarena.ai/)):** Crowdsourced blind human preference ELO rankings across open and proprietary models.
+* **Papers, Summaries & Community:** Following arXiv papers, research summaries (e.g., [AI News](https://buttondown.com/ainews)), and AI researchers on X/Twitter to track rapid releases beyond marketing hype.
 
-### 11.2 Running Open-Weight Models Locally
-With the proliferation of open-weight models (e.g., Llama 3, DeepSeek-R1, Mistral), users can run frontier LLMs directly on local laptops and desktop GPUs:
-* **LM Studio**: Download and execute local GGUF/quantized models offline with a clean graphical user interface at [LM Studio](https://lmstudio.ai/).
+### 11.2 Where to Find & Run LLMs *(Chapter 23)*
+- **Hosted Proprietary Models:** Accessed via web apps/APIs (e.g., [ChatGPT](https://chatgpt.com/), Google Gemini).
+- **Hosted Open-Weight Models:** Run open models without owning GPUs via providers like **Together AI** and **Hyperbolic**.
+- **Running Locally ([LM Studio](https://lmstudio.ai/)):** Download and run models offline on your own hardware (avoiding sending prompts to external providers), powered by:
+  - **Quantization:** Reducing weight precision (e.g., 16-bit → 4-bit) so large models fit in laptop RAM/VRAM.
+  - **Distillation:** Training smaller, faster student models from larger teacher models.
 
 ### 11.3 Original Source Materials & Excalidraw Canvas
 * **Video Source**: Watch Andrej Karpathy's full 3-hour masterclass on YouTube at [Deep Dive into LLMs Video](https://www.youtube.com/watch?v=7xTGNNLPyMI&t=4524s).
 * **Excalidraw Diagram File**: Access the complete interactive vector diagram built during the video at [Excalidraw Google Drive File](https://drive.google.com/file/d/1EZh50-B77kX714j-FkZ6v1k6-h2kG6b3/view).
 
-### 11.4 Future Capabilities Previewed
-- **Native Multimodal Models:** Moving beyond text-only tokens to natively understand and generate **Audio**, **Images**, **Video**, and **Physical/Robotics** actions.
-- **Long-Running Tasks:** Larger context windows alone aren't enough; future agents need persistent state, progress tracking, and multi-step execution over long horizons.
+### 11.4 Future Capabilities Previewed *(Chapter 21)*
+- **Native Multimodal Models:** Moving beyond text-only tokens to hear and speak (**Audio**), understand and generate (**Images** & **Video**), and connect to **Physical-world / Robotics** actions.
+- **Long-Running Tasks:** Larger context windows alone aren't enough; future agents need persistent state and memory across extended horizons.
 
 ---
 
-## 12. Complete Masterclass Pipeline Matrix, ChatGPT Flow & Backend Mapping
+## 12. Complete Masterclass Pipeline Matrix, ChatGPT Flow & Backend Mapping *(3:21:47+)*
 
 To summarize the entire 3-hour deep dive, the table below synthesizes the key characteristics, objectives, data types, and compute profiles across every phase of the LLM creation pipeline:
 
@@ -364,8 +415,21 @@ To summarize the entire 3-hour deep dive, the table below synthesizes the key ch
 -> 4. Transformer Inference (fixed weights) -> 5. Next-Token Probabilities -> 6. Sampling
 -> 7. Repeat Autoregressively -> 8. Detokenization (IDs -> Text) -> 9. Display Response
 ```
+- **Pretraining** gives broad knowledge; **SFT** teaches imitation of an ideal assistant; **RL** improves problem-solving through feedback.
+- Every generated token requires a **finite amount of computation**, and the model is **simulating** aspects of human responses rather than thinking like a biological human brain.
 
-### 12.2 How This Connects to Backend Engineering (Aries / AIPOS)
+### 12.2 Backend Engineering Mapping & Agent Execution Flow *(Additional Engineering Context — Aries / AIPOS)*
+
+In production backend systems (like Aries / AIPOS), the LLM never queries the database directly. Tool calling runs through a strict, permission-checked loop:
+
+```text
+User Request -> NestJS Auth Guard (JWT -> userId, tenantId, role)
+-> Send Prompt + Role-Allowed Tool Schemas to LLM
+-> Model returns tool_call(name, args)
+-> Backend validates Zod args + re-checks Role & injects tenantId
+-> Execute Business Service / SQL -> Return compact tool_result to LLM
+-> LLM narrates grounded final answer (with server-rendered tables/charts)
+```
 | Lecture Concept | Backend Engineering Application |
 | :--- | :--- |
 | **Tokenization & Context Window** | Token counting, context budgeting, conversation history trimming |
