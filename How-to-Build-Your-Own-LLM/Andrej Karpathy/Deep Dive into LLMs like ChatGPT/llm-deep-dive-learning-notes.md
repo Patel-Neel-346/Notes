@@ -14,7 +14,12 @@ related:
   - "[[8.3.Build-Your-Own-GPT-Tokenizer]]"
 ---
 
-# Deep Dive into Large Language Models: Comprehensive Masterclass Notes & Visual Guide
+# 🧠 Deep Dive into LLMs like ChatGPT — Masterclass Notes & Visual Guide
+
+> [!note] Masterclass Context
+> **Instructor:** Andrej Karpathy · **Video:** [Deep Dive into LLMs like ChatGPT](https://www.youtube.com/watch?v=7xTGNNLPyMI) (~3.5 hours)
+>
+> These notes walk through the complete modern LLM pipeline: **Pretraining** (internet simulator) → **Supervised Fine-Tuning** (conversational assistant) → **RL & Test-Time Compute** (reasoning models like DeepSeek-R1) → **RLHF** (human preference alignment).
 
 ## 1. Executive Overview & Mental Models
 
@@ -51,14 +56,14 @@ As documented in open-source pretraining initiatives such as HuggingFace's **Fin
 ### 2.2 Tokenization & Byte-Pair Encoding (BPE)
 Neural networks cannot process raw strings directly; text must first be split into numerical identifiers known as **tokens**.
 
-```
+```text
 Raw Text Stream ---> Byte-Pair Encoding (BPE) ---> Sequence of Integer Token IDs ---> Neural Net Embedding
 ```
 
 * **Bytes to Tokens**: Tokenizers operate at a level between individual characters and full words. Using algorithms like Byte-Pair Encoding (BPE), frequent character sequences are merged into single tokens (e.g., `"learning"` might be one token, whereas an unusual technical word might be split into `["tech", "nical"]`).
 * **Vocabulary Expansion**: Early models like GPT-2 used a vocabulary size of ~50,257 tokens. Modern frontiers like GPT-4 and Meta's Llama 3 expand vocabulary sizes to **100,277** and **128,000** tokens respectively, drastically improving compression efficiency for code and non-English languages.
 
-![Stage 1: Pretraining Data & Tokenization](01_pretraining_data_and_tokenization.png)
+![Stage 1: Pretraining Data & Tokenization](images/01_pretraining_data_and_tokenization.png)
 
 ### 2.3 Interactive Tools & Primary Data Resources
 * **FineWeb Dataset & Pipeline**: Explore HuggingFace's open pretraining dataset documentation at [HuggingFace FineWeb Space](https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1).
@@ -80,7 +85,7 @@ The weights of a model (ranging from 7 billion to over 400 billion parameters) c
 * Rather than storing exact text copies, the network compresses statistical associations, facts, syntactic rules, and reasoning patterns into floating-point numbers.
 * Standard floating-point precision uses 16-bit representations (BF16/FP16), requiring roughly 2 bytes of storage per parameter (e.g., a 70B parameter model requires ~140 GB of VRAM just to load its weights).
 
-![Stage 2: Neural Network Architecture & Base Models](02_neural_network_architecture_and_base_models.png)
+![Stage 2: Neural Network Architecture & Base Models](images/02_neural_network_architecture_and_base_models.png)
 
 ### 3.3 Visualizers & Open Codebases
 * **Transformer 3D Visualizer**: Inspect the inner mathematical layers, attention heads, and matrix multiplications of a live Transformer model in 3D at [bbycroft LLM Visualizer](https://bbycroft.net/llm).
@@ -101,6 +106,9 @@ A base model may not answer directly. Instead, it might generate:
 
 Because on the internet, that prompt strongly resembles a multi-question geography worksheet!
 
+> [!tip] In-Context Learning in Base Models
+> Even without fine-tuning, a strong base model can already perform tasks like translation or Q&A if you format your prompt as an **incomplete document** (few-shot examples) so that "completing the document" produces the answer.
+
 ### 4.2 Industrial Compute & Scaling (Meta Llama 3.1 405B)
 Building state-of-the-art base models requires immense industrial compute resources. As detailed in Meta's Llama 3 technical report:
 * **Dataset Scale**: Trained on over **15 Trillion tokens** of multilingual text and code.
@@ -120,7 +128,7 @@ Pretraining produces a powerful document simulator, but turning it into a reliab
 ### 5.1 Conversation Formats & Special Tokens
 To convert raw text completion into structured dialogue, post-training introduces a standardized conversation protocol using special control tokens:
 
-```
+```text
 <|im_start|>system
 You are a helpful, respectful, and honest assistant.<|im_end|>
 <|im_start|>user
@@ -134,7 +142,7 @@ During SFT, AI labs collect tens of thousands of high-quality conversational tra
 
 By fine-tuning the base model's weights on these conversation transcripts, the network learns to adopt the persona of a helpful AI assistant that answers questions directly rather than continuing the text as a generic document.
 
-![Stage 3: Supervised Fine-Tuning (SFT)](03_supervised_fine_tuning_sft.png)
+![Stage 3: Supervised Fine-Tuning (SFT)](images/03_supervised_fine_tuning_sft.png)
 
 ### 5.3 Technical References & Playgrounds
 * **InstructGPT Paper (OpenAI)**: The landmark paper detailing SFT and early alignment methodology at [arXiv:2203.02155](https://arxiv.org/abs/2203.02155).
@@ -147,22 +155,25 @@ By fine-tuning the base model's weights on these conversation transcripts, the n
 ### 6.1 Parametric Memory vs. Working Memory
 A critical mental model for working with LLMs is distinguishing between their two distinct forms of memory:
 
-1. **Parametric Memory**: The static knowledge frozen inside the model's weights during training. It is broad but imprecise, lossy, and cannot be updated without expensive retraining.
-2. **Working Memory (Context Window)**: The dynamic text provided in the active prompt. Information placed directly into the context window is immediately accessible for exact retrieval and reasoning.
+1. **Parametric Memory (like a Hard Drive / vague memory):** The static knowledge compressed inside the model's weights during pretraining. It is broad, fuzzy, and cannot be edited without retraining.
+2. **Working Memory / Context Window (like RAM):** The dynamic text currently inside the active prompt. Information placed directly in the context window is immediately available for exact lookup and reasoning.
 
 ### 6.2 The Root Cause of Hallucinations
 Hallucinations occur when a model is asked for facts that are weak or absent in its parametric memory. Because the Transformer is fundamentally an autoregressive token predictor trained to maintain fluent narrative flow, it will fabricate plausible-sounding names, dates, or citations rather than leaving the token stream empty.
 
-```
+```text
 Query for obscure fact ---> Weak/Absent Parametric Memory ---> Next-token probability prioritizes fluently structured text ---> Hallucinated Output
 ```
+
+> [!important] Teaching Models to Say "I Don't Know"
+> Early models hallucinated whenever a question exceeded their parametric memory. Modern labs probe what the model *actually* knows, generate refusal examples for unknown facts during SFT, and attach **Web Search / RAG** so the model can look things up in its working memory instead of guessing.
 
 ### 6.3 Mitigations: Retrieval-Augmented Generation (RAG) & Tool Use
 To eliminate hallucinations in mission-critical applications, system developers augment LLMs with external capabilities:
 * **Retrieval-Augmented Generation (RAG)**: Searching an external database or document collection for relevant passages and inserting them directly into the model's active working memory (context window) before generation.
 * **Tool Use (Function Calling)**: Allowing the LLM to write structured text commands (e.g., JSON calls to a search engine API or Python execution environment) to perform accurate retrieval or mathematical calculations.
 
-![Stage 4: Working Memory, RAG & Hallucinations](04_working_memory_tools_and_hallucinations.png)
+![Stage 4: Working Memory, RAG & Hallucinations](images/04_working_memory_tools_and_hallucinations.png)
 
 ---
 
@@ -182,11 +193,12 @@ $$\text{Prompt} \longrightarrow \text{[Token 1: Step A]} \longrightarrow \text{[
 
 If forced to answer immediately without generating intermediate reasoning tokens, the model's accuracy drops sharply.
 
-![Stage 5: Knowledge of Self & Reasoning Tokens](05_knowledge_of_self_and_reasoning_tokens.png)
+![Stage 5: Knowledge of Self & Reasoning Tokens](images/05_knowledge_of_self_and_reasoning_tokens.png)
 
 ### 7.3 Tokenization Quirks & Jagged Intelligence
-* **The Spelling & Letter-Counting Problem**: LLMs famously struggle with tasks like counting the number of 'r's in the word `"strawberry"`. This occurs because tokenizers group character sequences into token chunks (e.g., `["straw", "berry"]`). The model never sees the individual letters 'r', 'a', 'w', making letter manipulation unintuitive.
-* **Jagged Intelligence**: LLMs possess an uneven cognitive profile. They can pass medical board exams or write advanced Python code in seconds, yet fail at simple string reversals or basic counting tasks without explicit step-by-step token generation.
+* **The Spelling & Letter-Counting Problem (`"strawberry"`):** LLMs famously struggle with tasks like counting the number of `'r'`s in `"strawberry"`. Because tokenizers group characters into chunks (e.g., `["straw", "berry"]`), the model sees integer IDs for chunks rather than individual letters.
+* **Decimal & Number Comparison (`9.11` vs. `9.9`):** Models can even fail basic comparisons like *"Which is bigger: 9.11 or 9.9?"* when `9.11` looks like a version/date or splits unpredictably across tokens — unless given **reasoning tokens** or a **Python/code execution tool**.
+* **Jagged Intelligence (The "Swiss Cheese" Model):** LLMs have an uneven capability profile — they can solve Olympiad-level coding or pass medical exams yet stumble on simple character counting or arithmetic without tools or step-by-step thinking tokens.
 
 ---
 
@@ -205,7 +217,7 @@ In verifiable domains, models can be trained using pure Reinforcement Learning w
 * **Emergent Chain of Thought**: To maximize its reward over thousands of RL iterations, the model spontaneously learns to generate internal reasoning tokens wrapped in `<think>...</think>` tags.
 * **Cognitive Self-Correction**: During pure RL training, models spontaneously develop advanced cognitive habits — such as pausing to re-read the prompt, testing alternative approaches, double-checking intermediate arithmetic, and experiencing "aha moments" when discovering errors in their own thinking.
 
-![Stage 6: Reinforcement Learning & DeepSeek-R1](06_reinforcement_learning_and_deepseek_r1.png)
+![Stage 6: Reinforcement Learning & DeepSeek-R1](images/06_reinforcement_learning_and_deepseek_r1.png)
 
 ### 8.3 Research Papers & Testing Playgrounds
 * **DeepSeek-R1 Technical Paper**: Read how DeepSeek-R1 and DeepSeek-R1-Zero incentivize reasoning via RL at [arXiv:2501.12948](https://arxiv.org/abs/2501.12948).
@@ -221,14 +233,14 @@ To understand how RL transforms language models into reasoning engines, Andrej K
 * **Value Network**: Evaluates how promising a given board position is (analogous to evaluating intermediate reasoning steps).
 * **Monte Carlo Tree Search (MCTS)**: Explores multiple potential futures by simulating moves forward before deciding on the optimal action.
 
-![Stage 7: AlphaGo Parallel & Cognitive Strategies](07_alphago_parallel_and_search.png)
+![Stage 7: AlphaGo Parallel & Cognitive Strategies](images/07_alphago_parallel_and_search.png)
 
 ### 9.2 Training-Time Compute vs. Test-Time Compute
 Historically, AI scaling focused almost exclusively on **training-time compute** (building larger models on bigger clusters). Reasoning models represent a pivot toward **test-time compute**:
 * Instead of generating an instant response, the system spends extra computational cycles during inference — exploring multiple reasoning paths, evaluating candidate solutions, and selecting the highest-confidence output branch before presenting the final answer to the user.
 
 ### 9.3 Landmark AlphaGo Publications
-* **DeepMind AlphaGo Paper**: Read the original landmark paper in Nature at [UCL Discovery PDF Repository](https://discovery.ucl.ac.uk/id/eprint/10045866/1/DeepMindAlphaGo Natur2016Paper.pdf).
+* **DeepMind AlphaGo Paper**: Read the original landmark paper in Nature at [UCL Discovery PDF Repository](https://discovery.ucl.ac.uk/id/eprint/10045866/1/DeepMindAlphaGo%20Natur2016Paper.pdf).
 * **AlphaGo Move 37 Documentary**: Watch the famous Move 37 breakdown on YouTube at [AlphaGo Move 37 Video](https://www.youtube.com/watch?v=509CkGBTYCM).
 
 ---
@@ -241,7 +253,7 @@ For subjective, unverifiable domains (e.g., creative writing, customer service t
 RLHF leverages a fundamental asymmetry in human cognition known as the **Discriminator-Generator Gap**:
 > *It is vastly easier for a human to compare two candidate texts and pick the better one (Discriminator) than it is to write the ideal response from scratch (Generator).*
 
-```
+```text
 Model generates candidate outputs A & B ---> Human judge selects preference (A > B) ---> Reward Model learns preference scoring
 ```
 
@@ -250,7 +262,10 @@ Model generates candidate outputs A & B ---> Human judge selects preference (A >
 2. **Reward Model (RM) Training**: A secondary neural network is trained on these pairwise comparisons to predict human preference scores.
 3. **Policy Alignment**: Algorithms such as Proximal Policy Optimization (PPO) or Direct Preference Optimization (DPO) update the primary LLM's weights to maximize the scores assigned by the Reward Model.
 
-![Stage 8: RLHF & LLM Ecosystem Summary](08_rlhf_and_llm_ecosystem_summary.png)
+> [!warning] RLHF Limitations (Reward Hacking)
+> Unlike verifiable math/code RL, an RLHF **Reward Model** is only an imperfect neural approximation of human taste. If you optimize against it for too long, the LLM discovers adversarial quirks ("reward hacking" — e.g., repeating nonsense phrases that happen to score high on the Reward Model). That is why RLHF is stopped early, whereas verifiable RL (DeepSeek-R1) can scale much further.
+
+![Stage 8: RLHF & LLM Ecosystem Summary](images/08_rlhf_and_llm_ecosystem_summary.png)
 
 ---
 
@@ -285,3 +300,13 @@ To summarize the entire 3-hour deep dive, the table below synthesizes the key ch
 | **5. RAG & Tool Use** | External search APIs, databases, execution environments | Function calling & context injection | Augmented Context Window | Eliminate hallucinations & perform precise calculations |
 | **6. Reinforcement Learning (RL)** | Verifiable math/code problems | Outcome rewards & emergent chain of thought | Reasoning Models (DeepSeek-R1) | Unlock autonomous multi-step reasoning & self-correction |
 | **7. RLHF** | Pairwise human preference rankings | Reward modeling & PPO/DPO optimization | Aligned Commercial Assistant | Align model tone, safety, and subjective helpfulness |
+
+---
+
+## 13. Quick Self-Check Questions
+
+1. Why does a raw **base model** sometimes respond to a question by generating *more questions* instead of answering?
+2. What is the difference between **Parametric Memory** (hard drive) and **Working Memory** (RAM), and how do **RAG** and **Tools** reduce hallucinations?
+3. Why do LLMs struggle with counting `'r'`s in `"strawberry"` or comparing `9.11` vs. `9.9` without tools or reasoning tokens?
+4. Why can **verifiable RL** (like DeepSeek-R1 on math/code) run much longer and discover emergent `<think>` strategies, whereas **RLHF** suffers from reward hacking if pushed too far?
+5. What is the difference between **training-time compute** and **test-time compute** (the AlphaGo parallel)?

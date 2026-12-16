@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "AI-Agent/1.Universal-AI-Agent-Blueprint.md",
+                "file": "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/llm-deep-dive-learning-notes.md",
                 "mode": "preview",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "1.Universal-AI-Agent-Blueprint"
+              "title": "llm-deep-dive-learning-notes"
             }
           }
         ]
@@ -198,6 +198,16 @@
   },
   "active": "cac8bfdcc4b32f7f",
   "lastOpenFiles": [
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/08_rlhf_and_llm_ecosystem_summary.png",
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/07_alphago_parallel_and_search.png",
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/06_reinforcement_learning_and_deepseek_r1.png",
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/05_knowledge_of_self_and_reasoning_tokens.png",
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/04_working_memory_tools_and_hallucinations.png",
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/03_supervised_fine_tuning_sft.png",
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/02_neural_network_architecture_and_base_models.png",
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/01_pretraining_data_and_tokenization.png",
+    "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images",
+    "AI-Agent/1.Universal-AI-Agent-Blueprint.md",
     "Backend-engineering/5 backend execuation pattern/Backend Execution Patterns — Part 1.md",
     "OS/Process/1-Program vs Process.md",
     "Backend-engineering/4 Many ways of HTTPS/1.Many-Ways-of-HTTPS.md",
@@ -212,7 +222,6 @@
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/tests/test_tokenizer.py",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/minitokenizer/__init__.py",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/minitokenizer/regex_tokenizer.py",
-    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/minitokenizer/basic.py",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/README.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/LECTURE_8_FINAL_REPORT.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/8.3.Build-Your-Own-GPT-Tokenizer.md",
@@ -227,7 +236,6 @@
     "Database/Database Internal Book version/1-Storage Engine/Storage Engine.md",
     "Database(CMU-lecture-wise)/CMU Intro to Database Systems/img/fig3-clock-policy.jpg",
     "Database(CMU-lecture-wise)/CMU Intro to Database Systems/img/fig2-buffer-pool-organization.jpg",
-    "Database(CMU-lecture-wise)/CMU Intro to Database Systems/img/fig1-disk-oriented-dbms.jpg",
     "Backend-engineering/3-Protocol/13-GraphQL-Protocol/13-GraphQL-Protocol.md",
     "Backend-engineering/3-Protocol/12-WebRTC-Protocol/12-WebRTC-Protocol.md",
     "Backend-engineering/3-Protocol/11-gRPC-Protocol/11-gRPC-Protocol.md",
@@ -236,14 +244,6 @@
     "Backend-engineering/3-Protocol/8-HTTP-Protocol/8-HTTP-Protocol.md",
     "Backend-engineering/3-Protocol/7-WebSockets-Protocol/7-WebSockets-Protocol.md",
     "Backend-engineering/3-Protocol/6-TLS-Protocol/6-TLS-Protocol.md",
-    "Backend-engineering/3-Protocol/5-TCP-Protocol/5-TCP-Protocol.md",
-    "Backend-engineering/3-Protocol/4-UDP-Protocol/4-UDP-Protocol.md",
-    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/code/tiktoken-repo/perf.svg",
-    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images/original-transformer-architecture.jpg",
-    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images/embedding-model-vectors.jpg",
-    "How-to-Build-Your-Own-LLM/Lecture 4 - What Are Transformers/images/8-step-transformer-whiteboard.jpg",
-    "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images/stage3-finetuning.jpg",
-    "How-to-Build-Your-Own-LLM/Lecture 6 - Stages of Building an LLM from Scratch/images/stage2-pretraining.jpg",
     "Untitled.canvas",
     "Untitled 2.canvas",
     "Untitled 1.canvas"
