@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Backend-engineering/5 backend execuation pattern/2-How-Backends-Accept-Connections/Backend Execution Patterns — Part 2.md",
+                "file": "Backend-engineering/5 backend execuation pattern/3-Reading-and-Writing-Socket-Data/Backend Execution Patterns — Part 3.md",
                 "mode": "preview",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "Backend Execution Patterns — Part 2"
+              "title": "Backend Execution Patterns — Part 3"
             }
           }
         ]
@@ -198,6 +198,7 @@
   },
   "active": "cac8bfdcc4b32f7f",
   "lastOpenFiles": [
+    "Backend-engineering/5 backend execuation pattern/2-How-Backends-Accept-Connections/Backend Execution Patterns — Part 2.md",
     "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/llm-deep-dive-learning-notes.md",
     "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/08_rlhf_and_llm_ecosystem_summary.png",
     "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/07_alphago_parallel_and_search.png",
@@ -243,7 +244,6 @@
     "Backend-engineering/3-Protocol/9-HTTP2-Protocol/9-HTTP2-Protocol.md",
     "Backend-engineering/3-Protocol/8-HTTP-Protocol/8-HTTP-Protocol.md",
     "Backend-engineering/3-Protocol/7-WebSockets-Protocol/7-WebSockets-Protocol.md",
-    "Backend-engineering/3-Protocol/6-TLS-Protocol/6-TLS-Protocol.md",
     "Untitled.canvas",
     "Untitled 2.canvas",
     "Untitled 1.canvas"
