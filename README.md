@@ -2,7 +2,7 @@
 
 A personal **Obsidian vault** and technical knowledge base covering backend engineering, distributed systems, database internals, Go, data structures & algorithms, networking, operating systems, infrastructure, and building LLMs from scratch.
 
-Currently contains **160+ Markdown notes** alongside architecture diagrams, lecture transcripts/visuals, and book summaries.
+Currently contains **210+ Markdown notes** alongside architecture diagrams, lecture transcripts/visuals, Python implementations, and book summaries.
 
 ---
 
@@ -10,7 +10,12 @@ Currently contains **160+ Markdown notes** alongside architecture diagrams, lect
 
 ### Backend, Architecture & System Design
 
-- **[Backend-engineering/](Backend-engineering/)** — Deep dives into communication patterns (request-response, async/sync execution, serialization formats, file upload architecture, GraphQL DataLoader, HTTP/3 & QUIC, push vs. polling, SSE, pub-sub, multiplexing, stateful vs. stateless, sidecar pattern), Node.js streams, and network protocols (IP, OSI model, protocol properties).
+- **[Backend-engineering/](Backend-engineering/)** — Deep dives into:
+  - **Communication patterns (`2-Communication-patterns/`):** request-response, async/sync execution, serialization formats, file upload architecture, GraphQL DataLoader, HTTP/3 & QUIC, push vs. polling, SSE, pub-sub, multiplexing, stateful vs. stateless, and sidecar pattern.
+  - **Network protocols (`3-Protocol/` & `4 Many ways of HTTPS/`):** protocol properties, OSI model, IP, UDP, TCP, TLS, WebSockets, HTTP, HTTP/2, HTTP/3, gRPC, WebRTC, GraphQL, and HTTPS deployment patterns.
+  - **Backend execution patterns (`5 backend execuation pattern/`):** processes and threads, accepting connections, reading/writing socket data, Listener-Acceptor-Reader & server architecture, idempotency & safe retries, and Nagle's Algorithm.
+  - **Proxy & Load Balancing (`6-Proxy-and-Load-Balancer/`):** forward vs. reverse proxy, load balancers, API gateways, NGINX, Layer 4 vs. Layer 7 load balancing, and Layer 4 vs. Layer 7 WebSocket proxying.
+  - **Node.js:** [Streams Node.js.md](Backend-engineering/Streams%20Node.js.md).
 - **[Sys Design/](Sys%20Design/)** — Core architecture and design principles (`Clean Architecture`, `Hexagonal architecture in golang`, `Modular Monolith`, `SOLID`, `Microservices`) plus structured system design notes (`arpit bhayani/` covering caching, database scaling & isolation, load balancers, circuit breakers, leader election, and async messaging).
 - **[MessageBrokers/](MessageBrokers/)** — Notes and visual assets on `Kafka`, `Rabbit MQ`, and message broker design patterns.
 - **[Softerware Dev Diaries/](Softerware%20Dev%20Diaries/)** — Practical production reliability patterns: [Circuit Breaker](Softerware%20Dev%20Diaries/Circuit%20Breaker.md), [Contract Testing](Softerware%20Dev%20Diaries/Contract%20Testing.md), and [Idempotency Key](Softerware%20Dev%20Diaries/Idempotency%20Key.md).
@@ -40,7 +45,9 @@ Currently contains **160+ Markdown notes** alongside architecture diagrams, lect
 
 ### Frontend, AI & Tooling
 
-- **[How-to-Build-Your-Own-LLM/](How-to-Build-Your-Own-LLM/)** — Lecture notes following the Vizuara / Sebastian Raschka *Build a Large Language Model from Scratch* series ([Lecture 1](How-to-Build-Your-Own-LLM/Lecture%201%20-%20Building%20LLMs%20from%20scratch%20-%20Series%20introduction/1.Series-Introduction.md) and [Lecture 2](How-to-Build-Your-Own-LLM/Lecture%202%20-%20Large%20Language%20Models%20%28LLM%29%20Basics/2.LLM-Basics.md)).
+- **[How-to-Build-Your-Own-LLM/](How-to-Build-Your-Own-LLM/)** — Complete roadmap ([0.LLM-and-AI-Agents-Roadmap.md](How-to-Build-Your-Own-LLM/0.LLM-and-AI-Agents-Roadmap.md)), [Company AI Agent 8-Phase Blueprint](How-to-Build-Your-Own-LLM/Company-AI-Agent-8-Phase-Blueprint.md), **Lectures 1–8** following the Vizuara / Sebastian Raschka *Build a Large Language Model from Scratch* series (from LLM basics and Transformers/Attention to GPT-3, tokenizers, Byte Pair Encoding, and a tested `minitokenizer` package), plus **[Andrej Karpathy/](How-to-Build-Your-Own-LLM/Andrej%20Karpathy/)** (*Deep Dive into LLMs like ChatGPT*).
+- **[AI-Agent/](AI-Agent/)** — Production agent architecture notes ([1.Universal-AI-Agent-Blueprint.md](AI-Agent/1.Universal-AI-Agent-Blueprint.md)).
+- **[Notes-Yug/](Notes-Yug/)** — Organized JavaScript fundamentals, Node.js architecture, frontend/database topics, MERN + GenAI interview prep, and additional LLM/GPT notes.
 - **[react/](react/)** — React internals (`How React works`) and patterns (`Debounce`).
 - **[vim/](vim/)** — Vim tips and substitute commands.
 - **[Roadmaps & Trackers/](Roadmaps%20&%20Trackers/)** — Reading lists, videos to watch, pending topics, 3-month goals, and scratch trackers.
@@ -53,12 +60,13 @@ Many topics in this vault reinforce each other across folders. A few high-levera
 
 ```
 1. End-to-End Request Lifecycle
-   Backend-engineering/3-Protocol (OSI, IP)
-     ──► Backend-engineering/2-Communication-patterns (HTTP/3, Push/Poll, SSE, Sidecar)
-       ──► nginx/ (Reverse Proxy)
-         ──► Softerware Dev Diaries/ (Idempotency Key, Circuit Breaker)
-           ──► MessageBrokers/ (Kafka, RabbitMQ)
-             ──► Database/ (ACID, Buffer Pool, B+Trees)
+   Backend-engineering/3-Protocol (OSI, IP, TCP, TLS, HTTP, WebSockets)
+     ──► Backend-engineering/5 backend execuation pattern (Listener/Acceptor/Reader, Nagle, Idempotency)
+       ──► Backend-engineering/6-Proxy-and-Load-Balancer (Reverse Proxy, NGINX, L4 vs L7, WebSockets)
+         ──► Backend-engineering/2-Communication-patterns (HTTP/3, Push/Poll, SSE, Sidecar)
+           ──► Softerware Dev Diaries/ (Idempotency Key, Circuit Breaker)
+             ──► MessageBrokers/ (Kafka, RabbitMQ)
+               ──► Database/ (ACID, Buffer Pool, B+Trees)
 
 2. Systems & Go Mastery
    OS/Process (Stack, Heap, Data Section)
