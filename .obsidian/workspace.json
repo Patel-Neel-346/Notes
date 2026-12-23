@@ -20,8 +20,23 @@
               "icon": "lucide-file",
               "title": "Relational_database_01"
             }
+          },
+          {
+            "id": "d90207fa1df244ce",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:/home/neel/daydreamsoft-blog-audit.md",
+                "mode": "preview",
+                "source": true
+              },
+              "icon": "lucide-file",
+              "title": "daydreamsoft-blog-audit"
+            }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -196,7 +211,7 @@
       "obsidian-shellcommands:Shell commands: Custom variables": false
     }
   },
-  "active": "cac8bfdcc4b32f7f",
+  "active": "d90207fa1df244ce",
   "lastOpenFiles": [
     "Sys Design/arpit bhayani/Database-02/Non_relational_database_04.md",
     "Sys Design/arpit bhayani/Database-02/Isolations_02.md",
