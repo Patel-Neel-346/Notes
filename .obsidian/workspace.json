@@ -20,8 +20,23 @@
               "icon": "lucide-file",
               "title": "1.Protocols-and-Properties"
             }
+          },
+          {
+            "id": "d90207fa1df244ce",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:/home/neel/daydreamsoft-blog-audit.md",
+                "mode": "preview",
+                "source": true
+              },
+              "icon": "lucide-file",
+              "title": "daydreamsoft-blog-audit"
+            }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -197,7 +212,7 @@
       "obsidian-shellcommands:Shell commands: Custom variables": false
     }
   },
-  "active": "cac8bfdcc4b32f7f",
+  "active": "d90207fa1df244ce",
   "lastOpenFiles": [
     "Backend-engineering/6-Proxy-and-Load-Balancer/4-Layer-4-vs-Layer-7-WebSocket-Proxying/1.Layer-4-vs-Layer-7-WebSocket-Proxying.md",
     "Backend-engineering/6-Proxy-and-Load-Balancer/3-Layer-4-vs-Layer-7-Load-Balancers/1.Layer-4-vs-Layer-7-Load-Balancers.md",
