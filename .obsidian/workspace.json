@@ -20,23 +20,8 @@
               "icon": "lucide-file",
               "title": "Relational_database_01"
             }
-          },
-          {
-            "id": "d90207fa1df244ce",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "file:/home/neel/daydreamsoft-blog-audit.md",
-                "mode": "preview",
-                "source": true
-              },
-              "icon": "lucide-file",
-              "title": "daydreamsoft-blog-audit"
-            }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -211,12 +196,13 @@
       "obsidian-shellcommands:Shell commands: Custom variables": false
     }
   },
-  "active": "d90207fa1df244ce",
+  "active": "cac8bfdcc4b32f7f",
   "lastOpenFiles": [
-    "Sys Design/arpit bhayani/Database-02/Non_relational_database_04.md",
-    "Sys Design/arpit bhayani/Database-02/Isolations_02.md",
-    "Sys Design/arpit bhayani/Database-02/How_to_choose_write_db.md",
     "Sys Design/arpit bhayani/Database-02/Database_scaling_03.md",
+    "Sys Design/arpit bhayani/Database-02/How_to_choose_write_db.md",
+    "Sys Design/arpit bhayani/Database-02/Isolations_02.md",
+    "Sys Design/arpit bhayani/Database-02/Non_relational_database_04.md",
+    "Sys Design/arpit bhayani/Database-02/Relational_database_01.md",
     "Sys Design/arpit bhayani/Database-02/common_questions/must_look_questions.md",
     "Sys Design/arpit bhayani/Introduction-01/How to evaluate that you have built a good sys design_03.md",
     "Sys Design/arpit bhayani/Introduction-01/how to approch sys design_02.md",
@@ -256,7 +242,6 @@
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/tests/test_tokenizer.py",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/minitokenizer/__init__.py",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/minitokenizer/regex_tokenizer.py",
-    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/README.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/1-BPE-and-Tiktoken/code/tiktoken-repo/perf.svg",
     "Database(CMU-lecture-wise)/CMU Intro to Database Systems/img/fig3-clock-policy.jpg",
     "Untitled.canvas",
