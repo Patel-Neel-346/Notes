@@ -29,7 +29,7 @@ related:
 
 ### Quick Mental Model
 
-- **HTTP runs on top of TCP (and optionally TLS for HTTPS):** Every HTTP/1.1 request and response is just formatted ASCII text carried inside TCP byte streams.
+- **HTTP runs on top of TCP (and optionally TLS for HTTPS):** Every HTTP/1.1 request and response is a formatted ASCII start line and headers (plus an optional body, which can be any bytes) carried inside a TCP byte stream.
 - **Why HTTP/1.1 replaced HTTP/1.0:** Added **persistent connections (`keep-alive`)**, mandatory **`Host` headers** (enabling multi-tenant virtual hosting on 1 IP), and **`Transfer-Encoding: chunked`** for streaming responses without knowing total size upfront.
 - **Why HTTP/1.1 hits a concurrency ceiling:** One TCP connection can cleanly process only **one request-response at a time** (HTTP pipelining failed in practice due to response-ordering Head-of-Line blocking) — which is why browsers open multiple TCP connections per domain or upgrade to HTTP/2 and HTTP/3.
 
@@ -52,9 +52,9 @@ related:
 
 An **HTTP Client** (browser, `curl`, Python, Node.js/`axios`) sends requests to an **HTTP Server** (Nginx, Apache, IIS, Apache Tomcat, Lighttpd, Node.js, Python Tornado). Every HTTP request consists of **five parts**:
 
-1. **Method:** `GET` (read), `POST` (create/submit), `PUT` (update/replace — often replaced by `POST` in web forms), `DELETE`, `HEAD` (headers only).
+1. **Method:** `GET` (read), `POST` (create/submit), `PUT` (update/replace — often replaced by `POST` in web forms), `DELETE`, `HEAD` (headers only), `PATCH` (partial update), `OPTIONS` (ask what is allowed, e.g., CORS preflight). `GET`, `HEAD` and `OPTIONS` are **safe** (read-only); `PUT` and `DELETE` are **idempotent** (repeating them has the same effect), `POST` is not.
 2. **Path:** Everything after the domain's first `/` — e.g., `/about` in `http://husseinnasser.com/about`, or `/` if none is given.
-   - **Query Parameters & URL Limits:** `GET` requests carry parameters in the URL path (`?page=2&sort=asc`) and normally have no body. Most servers cap URL length (commonly **2,000–8,000 characters**), so large payloads belong in a `POST` **Body** rather than the URL.
+   - **Query Parameters & URL Limits:** `GET` requests carry parameters in the URL's query string (`?page=2&sort=asc`) and normally have no body. Most servers cap URL length (commonly **2,000–8,000 characters**), so large payloads belong in a `POST` **Body** rather than the URL.
 3. **Protocol:** `HTTP/1.0`, `HTTP/1.1`, `HTTP/2`, or `HTTP/3`.
 4. **Headers:** Key-value metadata pairs (`Host`, `User-Agent`, `Accept`, `Content-Type`, `Content-Length`, `Cookie`, `Authorization`).
 5. **Body:** Optional payload (typically empty for `GET`, populated for `POST`/`PUT` and bounded by `Content-Length` or `Transfer-Encoding: chunked`).
@@ -72,7 +72,7 @@ Accept: */*
 
 ## 2. Why `Host` Is Mandatory — Multi-Homed Hosting
 
-In HTTP/1.0, the `Host` header was optional because **one IP address hosted one website** — connecting to that IP was unambiguous.
+HTTP/1.0 did not define the `Host` header (it was optional at best) because **one IP address hosted one website** — connecting to that IP was unambiguous.
 
 Today, platforms like **Netlify**, **Cloudflare**, or a single **Nginx** server host **hundreds or thousands of domains on the exact same IP address**:
 - At Layer 3/4 (IP & TCP), `site1.com`, `site2.com`, and `site3.com` all hit the **identical destination IP**.
@@ -100,13 +100,27 @@ Today, platforms like **Netlify**, **Cloudflare**, or a single **Nginx** server 
 
 ### Why HTTP/1.0 Was Slow & Limiting
 - **New TCP connection per request:** Open TCP → `GET /index.html` → close TCP; open TCP → `GET /image1.png` → close TCP; open TCP → `GET /style.css` → close TCP. In the 1990s this saved scarce server RAM (no idle socket file descriptors), but today paying TCP's 3-way handshake + slow-start cost for every tiny asset destroys latency and thrashes the server.
-- **No Chunked Transfer Encoding:** HTTP/1.0 required sending the full `Content-Length` upfront — impossible for streaming responses whose final length isn't known yet (no SSE, no chunked streaming).
+- **No Chunked Transfer Encoding:** If the length was not known upfront, an HTTP/1.0 server had to leave out `Content-Length` and mark the end of the body by **closing the connection**. So the connection could not be reused, and the client could not tell a complete response from a truncated one.
 - **Optional `Host` header:** Multi-tenant virtual hosting on shared IPs was unreliable.
 
 ### What HTTP/1.1 Fixed
-- **Persistent Connections (`Connection: keep-alive` by default):** Opens one TCP connection and reuses it sequentially across `index.html`, images, CSS, and JS — eliminating repeated handshake latency and cutting server CPU overhead.
+- **Persistent Connections (on by default; `Connection: close` turns them off):** Opens one TCP connection and reuses it sequentially across `index.html`, images, CSS, and JS — eliminating repeated handshake latency and cutting server CPU overhead.
 - **`Transfer-Encoding: chunked`:** Lets servers stream body chunks incrementally without knowing total `Content-Length` ahead of time (enabling **Server-Sent Events** and progressive streaming).
 - **Mandatory `Host` Header:** Standardized multi-homed hosting.
+
+A chunked response on the wire looks like this (each chunk starts with its size in **hexadecimal**, and a `0` chunk ends the body):
+
+```http
+HTTP/1.1 200 OK
+Transfer-Encoding: chunked
+
+5
+Hello
+6
+ World
+0
+
+```
 
 ---
 
@@ -117,6 +131,8 @@ Because HTTP/1.1 parses requests from a continuous TCP byte stream using text he
 
 - **How attackers trigger it:** Sending ambiguous headers — such as **two conflicting `Content-Length` headers**, or **both `Content-Length` and `Transfer-Encoding: chunked`** in the same request.
 - **Result:** The proxy reads length `A` and forwards the stream, while the backend reads length `B` and treats the leftover smuggled bytes as the **start of a hidden second request** (potentially bypassing proxy access rules to hit `/admin` directly).
+- **Common variants:** `CL.TE` (proxy uses `Content-Length`, backend uses `Transfer-Encoding`) and `TE.CL` (the opposite).
+- **Defences:** Reject ambiguous requests ([RFC 9112](https://www.rfc-editor.org/rfc/rfc9112) says `Transfer-Encoding` overrides `Content-Length`, and such a message ought to be treated as an error), keep proxy and backend software patched, and use HTTP/2 end-to-end where possible.
 
 ### 5.2 HTTP Pipelining (And Why Everyone Disabled It)
 With `keep-alive`, sending Request 1 → waiting for Response 1 → sending Request 2 leaves the client idle for a full RTT per asset. **HTTP Pipelining** tried to borrow CPU pipelining (like washing Load 1 while drying Load 2):
@@ -131,19 +147,21 @@ Server MUST reply in strict FIFO:  [HTML (slow!) ... blocks img1 & img2! ...] �
   2. **Broken Middle Proxies:** Proxies between client and server frequently corrupted or failed to preserve strict pipeline order.
   *(Contrast: DNS solves out-of-order multiplexing with a **Query ID**; HTTP/2 solves it with a **Stream ID**.)*
 
+The workaround browsers use instead is to open several parallel TCP connections (typically up to **6 per origin**).
+
 ---
 
 ## 6. Preview: How HTTP/2 & HTTP/3 Solve HTTP/1.1's Limits
 
 ### 6.1 HTTP/2 (Evolved from Google's `SPDY`)
 - **Multiplexing with Stream IDs:** Multiple requests and responses travel concurrently in binary frames over a **single TCP connection**, each tagged with a unique **Stream ID** — removing HTTP/1.1's application-layer HOL blocking.
-- **Header (`HPACK`) & Body Compression:** HTTP/1.1 disabled header compression due to the **CRIME** attack (which leaked session cookies via compression ratios). HTTP/2 introduced `HPACK` to compress repetitive headers safely.
+- **Header Compression (`HPACK`):** HTTP/1.1 can compress bodies (`Content-Encoding: gzip`/`br`) but not headers. SPDY compressed headers with zlib, which was vulnerable to the **CRIME** attack (leaking session cookies via compressed sizes). HTTP/2 introduced `HPACK` to compress repetitive headers in a way that resists this.
 - **Server Push (Deprecated):** Allowed servers to preemptively push assets, but was later removed from major browsers due to cache-wasting issues.
-- **Why HTTP/2 Required TLS (`ALPN`) — Protocol Ossification:** Decades-old middleboxes and routers on port `80` expected plain ASCII HTTP/1.1 (`GET / HTTP/1.1`) and **dropped unfamiliar binary HTTP/2 frames**. Wrapping HTTP/2 inside **TLS** hid the wire format from legacy middleboxes, and the TLS **`ALPN`** extension (replacing older `NPN`) lets client and server negotiate `h2` vs. `http/1.1` right during the TLS handshake.
+- **Why HTTP/2 Requires TLS in Browsers (`ALPN`) — Protocol Ossification:** (The spec also allows cleartext `h2c`, but browsers do not support it.) Decades-old middleboxes and routers on port `80` expected plain ASCII HTTP/1.1 (`GET / HTTP/1.1`) and **dropped unfamiliar binary HTTP/2 frames**. Wrapping HTTP/2 inside **TLS** hid the wire format from legacy middleboxes, and the TLS **`ALPN`** extension (replacing older `NPN`) lets client and server negotiate `h2` vs. `http/1.1` right during the TLS handshake.
 
 ### 6.2 HTTP/3 (HTTP over `QUIC` / UDP)
 - **The Remaining Flaw in HTTP/2:** Even though HTTP/2 multiplexes streams at Layer 7, all streams still share **one Layer 4 TCP connection**. If a single TCP packet drops on the network, the OS kernel stalls **every** HTTP/2 stream waiting for that TCP retransmission (**TCP Head-of-Line Blocking**).
-- **QUIC's Fix:** Moves reliability and congestion control into **QUIC on top of UDP**, making each stream independently recoverable — packet loss in Stream 1 no longer stalls Stream 2.
+- **QUIC's Fix:** Moves reliability and congestion control into **QUIC on top of UDP**, making each stream independently recoverable — packet loss in Stream 1 no longer stalls Stream 2. QUIC has TLS 1.3 built in, uses ALPN `h3`, and browsers usually discover it through an `Alt-Svc: h3=":443"` response header (or a DNS `HTTPS` record).
 
 ---
 

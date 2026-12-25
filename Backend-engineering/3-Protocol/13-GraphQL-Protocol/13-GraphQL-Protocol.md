@@ -93,7 +93,7 @@ input CreatePostInput {
 - **`ID!`, `String!`, `Post!`:** Non-nullable types — returning `null` violates the schema contract and triggers null-bubbling (§5.4).
 - **`[Post!]!`:** The field itself must return a non-null list, and no element inside that list may be `null`.
 - **`Query` / `Mutation`:** Root entry-point types.
-- **`input CreatePostInput`:** Structured input object type used as arguments (unlike `type`, `input` fields cannot have resolvers or cycles via interfaces).
+- **`input CreatePostInput`:** Structured input object type used as arguments (unlike `type`, `input` fields cannot have arguments or resolvers and cannot use object, interface or union types; an input may reference itself only through a nullable or list field).
 
 ---
 
@@ -134,12 +134,12 @@ Authorization: Bearer <token>
 - **`extensions`:** Optional implementation-specific metadata (e.g., Persisted Query hashes, tracing flags).
 
 ### Building Request `context` on the Backend
-Alongside the JSON body, the backend receives standard HTTP metadata (`Authorization` header, cookies, client IP). **Authentication happens in HTTP middleware before GraphQL runs** — populating a per-request `context` object (`{ user, db, loaders }`). **Field-level authorization** runs later *inside* individual resolvers during execution.
+Alongside the JSON body, the backend receives standard HTTP metadata (`Authorization` header, cookies, client IP). **Authentication usually happens in HTTP middleware before GraphQL runs** — populating a per-request `context` object (`{ user, db, loaders }`). **Field-level authorization** runs later *inside* individual resolvers during execution.
 
 ### Fragments, Aliases & Persisted Documents
 - **Fragments:** Reusable field selections expanded during execution:
   ```graphql
-  fragment PostFields on Post { id title createdAt }
+  fragment PostFields on Post { id title content }
   query { posts(limit: 5) { ...PostFields } }
   ```
 - **Aliases:** Request the same field twice with different arguments in one query without JSON key collisions:
@@ -149,7 +149,7 @@ Alongside the JSON body, the backend receives standard HTTP metadata (`Authoriza
     secondUser: user(id: "99") { name }
   }
   ```
-- **Persisted Documents (APQ / Trusted Documents):** Clients send a query hash/ID instead of the raw multi-KB query string — shrinking payloads, enabling CDN `GET` caching, and blocking arbitrary unapproved queries in production.
+- **Persisted Documents (APQ / Trusted Documents):** Clients send a query hash/ID instead of the raw multi-KB query string — shrinking payloads and enabling CDN `GET` caching. The two differ on security: **APQ** registers any new query the client sends, so it blocks nothing; **Trusted Documents** (a build-time allowlist) reject unapproved queries in production.
 
 ---
 
@@ -176,7 +176,7 @@ Before GraphQL ever touches a database or calls a single resolver, it runs two s
 
 ### 4.1 Phase A — Lexical Analysis & AST Parsing (`parse()`)
 
-1. **Lexer (Tokenizer):** Scans raw GraphQL characters and emits typed tokens (`NAME`, `PUNCTUATOR` like `{` `}` `(` `:` `$`, `INT`, `STRING`, `BANG` `!`) while ignoring whitespace and commas (commas are insignificant whitespace in GraphQL!).
+1. **Lexer (Tokenizer):** Scans raw GraphQL characters and emits typed tokens (`NAME`, `PUNCTUATOR` like `{` `}` `(` `:` `$` `!`, `INT`, `FLOAT`, `STRING`) while ignoring whitespace and commas (commas are insignificant whitespace in GraphQL!).
 2. **Parser:** Consumes the token stream and constructs a hierarchical **AST (Abstract Syntax Tree)**.
 
 For `query GetUser($userId: ID!) { user(id: $userId) { id name posts(limit: 2) { title } } }`, the parsed AST looks like this:
@@ -206,7 +206,7 @@ Now the validation engine walks the AST **alongside the compiled GraphQL Schema*
 
 - **Field & Type Existence (`FieldsOnCorrectType`, `KnownTypeNames`):** Does `user` exist on root `Query`? Does `User` actually have `name` and `posts`? Does `Post` have `title`?
   - Example rejection: `query { user(id: "42") { name mobileNumber } }` → rejected immediately (`Cannot query field "mobileNumber" on type "User"`) **without running `Query.user` or hitting the database**.
-- **Argument & Variable Checks (`KnownArgumentNames`, `ProvidedRequiredArguments`, `ValuesOfCorrectType`):** Does `user` accept `id: ID!`? Are all non-null arguments provided? Is `$userId` declared as an input type (`ID!`) matching the argument type?
+- **Argument & Variable Checks (`KnownArgumentNames`, `ProvidedRequiredArguments`, `ValuesOfCorrectType`):** Does `user` accept `id: ID!`? Are all non-null arguments provided? Is `$userId` declared as an input type (`ID!`) compatible with the argument type (`VariablesInAllowedPosition`)?
 - **Selection Leaf Rules (`ScalarLeafs`):** Scalar fields (`name`, `title`) cannot have `{ ... }` sub-selections; Object/List fields (`user`, `posts`) *must* have a `{ ... }` selection set.
 - **Fragment Rules (`NoFragmentCycles`, `NoUnusedFragments`, `FragmentsOnCompositeTypes`):** Fragments cannot recurse cyclically (`A → B → A`) and must match compatible types.
 - **Operation Rules (`UniqueOperationNames`, `LoneAnonymousOperation`):** Multiple operations in one document must each have unique names.
@@ -304,9 +304,9 @@ Step-by-step mechanics inside the engine:
    - **If `fieldType` is a `Scalar` or `Enum` (`String`, `Int`, `ID`):** Runs **Scalar Coercion** (`serialize` to guarantee `"42"` is a valid `String`/`ID`, or reject malformed data) — recursion stops here for that leaf.
 
 ### 5.4 Null Bubbling & Partial Success
-If a field resolver throws an error (e.g., unauthorized access) or returns `null`:
-- GraphQL records the error + exact **`path`** (e.g., `["user", "posts"]`) in the top-level `"errors"` array.
-- **If the field is nullable** (`posts: [Post!]`), GraphQL simply sets `"posts": null` and keeps returning sibling fields (`id`, `name`) — **Partial Success**:
+If a field resolver throws an error (e.g., unauthorized access) or returns `null` for a Non-Null field:
+- GraphQL records the error + exact **`path`** (e.g., `["user", "posts"]`) in the top-level `"errors"` array. (Returning `null` from a *nullable* field is perfectly normal and records no error.)
+- **If the field is nullable** (imagine `posts: [Post!]`; note the schema in §1 declares `[Post!]!`), GraphQL simply sets `"posts": null` and keeps returning sibling fields (`id`, `name`) — **Partial Success**:
   ```json
   {
     "data": {
@@ -317,7 +317,7 @@ If a field resolver throws an error (e.g., unauthorized access) or returns `null
     ]
   }
   ```
-- **If the field is Non-Null (`!`):** Returning `null` is illegal for that field, so **`null` bubbles upward** to the nearest parent field that *is* nullable (if even the root field is non-null, the entire `"data"` becomes `null`).
+- **If the field is Non-Null (`!`):** Returning `null` is illegal for that field, so **`null` bubbles upward** to the nearest parent field that *is* nullable (if even the root field is non-null, the entire `"data"` becomes `null`). With the §1 schema (`posts: [Post!]!`), the same error would make `user` itself `null`: `{ "data": { "user": null }, "errors": [...] }`.
 
 ---
 
@@ -343,26 +343,28 @@ Understanding how both execute under the hood explains why teams pick one or the
 ### 7.2 Routing vs. AST + Validation + Resolver Tree Overhead
 - **REST Internal Path:** Match URL route (`/users/:id`) → run controller → execute 1–2 optimized SQL queries → `JSON.stringify` response. Minimal CPU overhead.
 - **GraphQL Internal Path:** Every uncached request pays **Lexer + AST parsing + recursive Schema Validation + per-field Promise/resolver dispatch + Scalar Coercion**.
-  - **Security risk unique to GraphQL:** Because clients construct arbitrary nested queries (`user { posts { author { posts { author ... } } } }`), a malicious deep query can DoS the server CPU/DB unless you enforce **Query Depth Limiting**, **Query Complexity/Cost Analysis**, or **Persisted Queries**.
+  - **Security risk unique to GraphQL:** Because clients construct arbitrary nested queries (`user { posts { author { posts { author ... } } } }`), a malicious deep query can DoS the server CPU/DB unless you enforce **Query Depth Limiting**, **Query Complexity/Cost Analysis**, or **Trusted Documents** (plus list pagination limits and timeouts). Many teams also disable **introspection** (the built-in query that reveals the whole schema) on public production APIs.
 
 ### 7.3 The N+1 Query Problem & Resolver Performance
 
 For a feed requesting 10 posts and each post's author (`query { posts(limit: 10) { id title author { name } } }`):
 
-- **REST Controller Approach:** Runs a single SQL `JOIN` or ORM `include: { author: true }` inside the controller → **1 database query total**, deterministic latency.
+- **REST Controller Approach:** Runs a single SQL `JOIN` or ORM `include: { author: true }` inside the controller → **1 database query total** with a `JOIN` (some ORMs run 2), deterministic latency.
 - **Naive GraphQL Resolver Approach:**
   1. `Query.posts` executes `SELECT * FROM posts LIMIT 10` (**1 query**).
   2. Engine iterates 10 posts and calls `Post.author(post)` **10 separate times** → `SELECT * FROM users WHERE id = ?` (**10 queries**).
   3. **Total = 11 queries ($1 + N$)!** For 100 posts with nested comments and authors, one query explodes into hundreds of SQL round trips.
 - **DataLoader Solution (Batching + Per-Request Memoization):**
   ```javascript
-  const userLoader = new DataLoader(async (userIds) => {
-    const users = await context.db.user.findMany({
-      where: { id: { in: userIds } },
+  // Call this once per request: context = { db, userLoader: createUserLoader(db) }
+  const createUserLoader = (db) =>
+    new DataLoader(async (userIds) => {
+      const users = await db.user.findMany({
+        where: { id: { in: userIds } },
+      });
+      // MUST return results in the exact same order & length as userIds
+      return userIds.map((id) => users.find((u) => u.id === id) || null);
     });
-    // MUST return results in the exact same order & length as userIds
-    return userIds.map((id) => users.find((u) => u.id === id) || null);
-  });
 
   const resolvers = {
     Post: {
@@ -374,7 +376,7 @@ For a feed requesting 10 posts and each post's author (`query { posts(limit: 10)
 
 ### 7.4 HTTP Caching & Error Semantics
 - **REST:** `GET /users/42` has a unique URL, letting browsers, Nginx, and CDNs cache responses natively via `Cache-Control` and `ETag`, and uses HTTP status codes (`200`, `404`, `403`, `500`) directly.
-- **GraphQL:** Sends operations inside `POST /graphql` bodies by default, bypassing URL-based HTTP/CDN caches unless you adopt **Automated Persisted Queries (APQ)** over `GET /graphql?extensions=...`. Errors during execution often still return HTTP `200 OK` with `{ data, errors }` (partial success), requiring client libraries to inspect `errors[]`.
+- **GraphQL:** Sends operations inside `POST /graphql` bodies by default, bypassing URL-based HTTP/CDN caches unless you adopt **Automated Persisted Queries (APQ)** over `GET /graphql?extensions=...`. Errors during execution often still return HTTP `200 OK` with `{ data, errors }` (partial success), requiring client libraries to inspect `errors[]`. (The GraphQL-over-HTTP draft does use `4xx` for requests that fail to parse or validate when the response type is `application/graphql-response+json`.)
 
 ---
 
@@ -402,7 +404,7 @@ For a feed requesting 10 posts and each post's author (`query { posts(limit: 10)
 - **Scalar Coercion:** Validating/converting resolver return values into schema leaf types (`String`, `Int`, `Boolean`, `ID`, `Enum`).
 - **Null Bubbling:** Propagation of a `null` error from a non-nullable (`!`) field upward to the nearest nullable ancestor.
 - **DataLoader:** Per-request utility providing single-tick batching and request-scoped caching to eliminate N+1 queries.
-- **APQ / Persisted Queries:** Mapping pre-approved query strings to short hashes/IDs for security, smaller payloads, and `GET` CDN caching.
+- **APQ / Persisted Queries:** Mapping query strings to short hashes/IDs for smaller payloads and `GET` CDN caching. Only a pre-approved allowlist (**Trusted Documents**) adds security.
 
 ---
 

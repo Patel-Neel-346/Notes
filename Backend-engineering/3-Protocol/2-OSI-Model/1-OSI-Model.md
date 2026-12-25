@@ -20,7 +20,7 @@ source: Hussein Nasser — Backend Engineering Course · OSI Model + Modern Netw
 
 # 🌐 Networking Models — OSI, TCP/IP & Modern Architectures
 
-### Core Mental Model — Before Everything Else
+## Core Mental Model — Before Everything Else
 
 > [!important] Why Do Networking Models Exist?
 > Sending data from a browser to a database involves electrical signals or light pulses on cables, local hardware addresses, global internet routing, reliable byte delivery, encryption, and application semantics.
@@ -118,7 +118,7 @@ flowchart TB
 ```
 
 > [!note] OSI Is Conceptual (Vocabulary, Not Strict Law)
-> The OSI model is a reference framework, not a rigid implementation recipe. Some real-world protocols (like TLS or ARP) span layers or sit between them. The **TCP/IP model** (Section 10) describes the actual architecture of the internet, while **OSI** gives engineers a shared vocabulary.
+> The OSI model is a reference framework, not a rigid implementation recipe. Some real-world protocols (like TLS, marked `*` above, or ARP) span layers or sit between them. The **TCP/IP model** (Section 10) describes the actual architecture of the internet, while **OSI** gives engineers a shared vocabulary.
 
 **Summary of the Seven Layers (Top to Bottom):**
 
@@ -195,7 +195,7 @@ The Data Link Layer is responsible for **node-to-node communication between devi
 - **Media Access Control (MAC sublayer):** Coordinating who can transmit on a shared medium (e.g., CSMA/CA in Wi-Fi)
 
 ### A. What Is a MAC Address?
-A **MAC (Media Access Control) address** is a 48-bit (6-byte) hardware identifier burned into a Network Interface Card (NIC), written in hexadecimal:
+A **MAC (Media Access Control) address** is a 48-bit (6-byte) hardware identifier assigned to a Network Interface Card (NIC) by its maker (software can override it), written in hexadecimal:
 ```text
 00:1A:2B : 3C:4D:5E
 └──────┘   └──────┘
@@ -220,6 +220,7 @@ An Ethernet frame is the Layer 2 data unit:
 - **EtherType:** Identifies the Layer 3 protocol inside (`0x0800` = IPv4, `0x86DD` = IPv6, `0x0806` = ARP)
 - **Payload:** The Layer 3 IP packet (standard Ethernet **MTU = 1500 bytes**)
 - **FCS (Frame Check Sequence):** 32-bit CRC checksum used to detect bit corruption on the wire
+- **VLAN tag (optional):** 802.1Q inserts 4 extra bytes (starting with `0x8100`) after the Source MAC
 
 ### C. How a Layer 2 Switch Works
 A switch maintains an in-memory **MAC Address Table (CAM Table)** mapping `MAC Address → Switch Port`:
@@ -263,7 +264,7 @@ An **IP address** identifies a network interface at Layer 3.
 | :--- | :--- | :--- |
 | **Address Size** | 32 bits (~4.3 billion addresses) | 128 bits (~$3.4 \times 10^{38}$ addresses) |
 | **Example** | `192.168.1.10` | `2001:0db8:85a3::8a2e:0370:7334` |
-| **Header Size** | 20 bytes (variable with options) | 40 bytes (fixed — faster for routers to parse) |
+| **Header Size** | 20–60 bytes (variable with options) | 40 bytes (fixed — faster for routers to parse) |
 | **NAT Required?** | Widely used due to address exhaustion | Not needed (abundant public addresses) |
 | **Router Fragmentation** | Allowed (unless `DF` / Don't Fragment is set) | Forbidden at routers (sender must size packets) |
 
@@ -278,6 +279,7 @@ Computer A (192.168.1.10)
 Home Router (192.168.1.1)
     |  "93.184.216.34 is not on 192.168.1.0/24 — forward to ISP"
     |  Strips old L2 frame, decrements TTL, builds new L2 frame for ISP
+    |  Does NAT: replaces private SIP 192.168.1.10 with its public IP
     v
 ISP Router 1 ──▶ ISP Router 2 ──▶ Backbone Router 3
     |
@@ -286,7 +288,7 @@ Destination Server (93.184.216.34)
 ```
 
 ### C. Routing (Control Plane) vs. Forwarding (Data Plane)
-- **Routing (Control Plane):** Routers exchange network reachability maps using protocols like **OSPF** (inside an organization) and **BGP** (between ISPs/Autonomous Systems on the internet) to populate their routing tables.
+- **Routing (Control Plane):** Routers exchange network reachability maps using protocols like **OSPF** (inside an organization) and **BGP** (between ISPs/Autonomous Systems on the internet) to populate their routing tables. (OSPF and BGP are grouped with Layer 3 because of their job; OSPF messages ride directly on IP, while BGP runs over TCP port 179.)
 - **Forwarding (Data Plane):** When a packet arrives, the router looks up `Destination IP` in its routing table using **Longest-Prefix Match**, rewrites the Layer 2 MAC addresses (`SMAC/DMAC`), decrements TTL, and transmits the packet out the chosen interface.
 
 **Data Unit (PDU):** Packet
@@ -314,7 +316,7 @@ Example: (TCP, 192.168.1.5, 52341, 93.184.216.34, 443)
 ```
 - **Well-known ports (`0–1023`):** Standardized services (`22` SSH, `53` DNS, `80` HTTP, `443` HTTPS)
 - **Registered ports (`1024–49151`):** Databases & app servers (`3306` MySQL, `5432` PostgreSQL, `6379` Redis, `27017` MongoDB)
-- **Ephemeral ports (`49152–65535`):** Temporarily assigned by the client OS for outbound connections
+- **Ephemeral ports (`49152–65535`):** Temporarily assigned by the client OS for outbound connections (this is the IANA range; Linux uses `32768–60999` by default)
 
 ### B. TCP — Transmission Control Protocol
 TCP provides a **reliable, ordered, full-duplex byte stream** between two endpoints.
@@ -344,7 +346,7 @@ sequenceDiagram
 
 - **Flow Control:** The receiver advertises its remaining buffer space (`rwnd` — Receive Window) so the sender does not overwhelm it.
 - **Congestion Control:** Algorithms like **CUBIC** (Linux default) and **BBR** adjust the sending rate based on packet loss or RTT signals so the network doesn't collapse.
-- **`TIME_WAIT`:** After closing, the side that initiated the close waits briefly (~60–120s) to ensure delayed packets from the old connection don't corrupt a new connection on the same port.
+- **`TIME_WAIT`:** After closing, the side that initiated the close waits for a while (2×MSL; 60s on Linux) to ensure delayed packets from the old connection don't corrupt a new connection on the same port.
 
 ### C. UDP — User Datagram Protocol
 UDP provides a **lightweight, connectionless, best-effort datagram service** with an 8-byte header (vs. TCP's 20–60 bytes).
@@ -423,6 +425,7 @@ const user = { name: "Neel", age: 25 };
 ```
 ```python
 # Receiver (Python deserializes JSON bytes into a Python dict)
+import json
 user = json.loads(raw_bytes.decode("utf-8"))
 ```
 
@@ -507,7 +510,7 @@ flowchart TD
     subgraph RECEIVER["📥 RECEIVER — Decapsulation (L1 → L7)"]
         R1["L1 Physical: Receives physical signals → Bits"] --> R2
         R2["L2 Data Link: Checks FCS, verifies DMAC, strips Eth header"] --> R3
-        R3["L3 Network: Verifies DIP, decrements TTL, strips IP header"] --> R4
+        R3["L3 Network: Verifies DIP, reads Protocol field, strips IP header"] --> R4
         R4["L4 Transport: Reorders segments, sends ACK, strips TCP header"] --> R6
         R6["L6/5 Presentation & Session: Decrypts TLS, deserializes JSON"] --> R7
         R7["L7 Application: Receives 'Hello Neel' ✅"]
@@ -547,12 +550,12 @@ Decapsulation (Up)  :  Bits  ──▶  Frame             ──▶  Packet  ─
 
 ## 10. The 4-Layer TCP/IP Model (DoD / RFC 1122)
 
-While the 7-layer OSI model is the standard **teaching and conceptual reference**, the **4-Layer TCP/IP Model** (originally built for ARPANET by the US DoD and formally standardized in **RFC 1122** and **RFC 1123**) is the **actual architectural model that built the Internet**.
+While the 7-layer OSI model is the standard **teaching and conceptual reference**, the **4-Layer TCP/IP Model** (originally built for ARPANET with US DoD funding, and described in **RFC 1122** and **RFC 1123**) is the **actual architectural model that built the Internet**.
 
 ### Why Did TCP/IP Win Over OSI? ("The Protocol Wars")
 In the 1980s, OSI and TCP/IP competed to become the global networking standard:
 - **OSI (Top-Down by Committee):** ISO wrote massive, rigid specifications for all 7 layers *before* building working software. Implementations were slow, complex, and expensive.
-- **TCP/IP (Bottom-Up with Working Code):** DARPA and the IETF built working code first (integrated directly into **BSD Unix** with the Sockets API), gave it away for free, and followed the philosophy: *"Rough consensus and running code."*
+- **TCP/IP (Bottom-Up with Working Code):** DARPA-funded researchers (and later the IETF) built working code first (integrated directly into **BSD Unix** with the Sockets API), gave it away for free, and followed the philosophy: *"Rough consensus and running code."*
 
 ### The 4 Layers of the TCP/IP Model Explained
 
@@ -571,7 +574,7 @@ flowchart TB
 | **4** | **Application Layer** | All user-facing network protocols, data encoding/serialization, encryption, and session management | **5, 6, 7** | HTTP/1.1/2/3, DNS, TLS, SSH, SMTP, FTP, gRPC |
 | **3** | **Transport Layer** | Host-to-host & process-to-process delivery via ports, reliability, flow control, congestion control | **4** | TCP, UDP, SCTP, QUIC |
 | **2** | **Internet Layer** | Logical host addressing, packet formatting, and best-effort routing across multiple networks | **3** | IPv4, IPv6, ICMP, IPsec |
-| **1** | **Network Access (Link) Layer** | Hardware framing, MAC addressing, and pushing raw bits across a single physical link | **1, 2** | Ethernet, Wi-Fi, PPP, ARP, NIC Hardware |
+| **1** | **Link Layer** (often called Network Access) | Hardware framing, MAC addressing, and pushing raw bits across a single physical link | **1, 2** | Ethernet, Wi-Fi, PPP, ARP, NIC Hardware |
 
 ### Why TCP/IP Collapsed OSI Layers 5–7 and 1–2
 1. **Why merge Layers 5, 6, 7 into Application:** In real-world software, applications themselves decide how to serialize data (`JSON`/`Protobuf`), handle sessions (`Cookies`/`JWT`), and encrypt (`TLS`). Having the operating system enforce three separate layers above TCP added complexity with zero practical benefit.
@@ -638,8 +641,8 @@ flowchart TD
     subgraph KS["Linux Kernel Space"]
         SOCK["Socket Layer (TCP / UDP State Machine)"]
         NETF["Netfilter / iptables / nftables (L3/L4 Firewall & NAT)"]
-        VXLAN["Cloud Overlay: VXLAN / Geneve (Wraps L2/L3 inside UDP!)"]
-        EBPF["eBPF / XDP Hooks (Programmable L2–L4 Packet Processing at Wire Speed)"]
+        VXLAN["Cloud Overlay: VXLAN / Geneve (Wraps L2 frames inside UDP!)"]
+        EBPF["eBPF Hooks: tc, and XDP on receive (Programmable Packet Processing at Wire Speed)"]
     end
     subgraph HW["NIC Hardware"]
         NIC["SmartNIC / Physical Interface (Checksum Offload, TSO/GSO, L1/L2)"]
@@ -649,8 +652,10 @@ flowchart TD
     APP --> QUIC --> SOCK
 ```
 
+The diagram is a simplified view of the send path. Not every deployment uses all these pieces, and **XDP** runs only on incoming packets, right at the NIC driver.
+
 **Three Modern Shifts Every Backend Engineer Should Understand:**
-1. **Cloud & Kubernetes Overlays (`L2-over-L3-over-L2`):** In AWS VPCs or Kubernetes (Flannel/Cilium/Calico), a container creates an Ethernet frame + Pod IP packet. The host kernel then wraps that entire packet inside **another UDP packet (VXLAN or Geneve)** and sends it across the physical datacenter network. Virtual networks sit *on top of* physical networks.
+1. **Cloud & Kubernetes Overlays (`L2-over-L3-over-L2`):** In Kubernetes overlay mode (Flannel, or Cilium/Calico when tunneling is turned on), a container creates an Ethernet frame + Pod IP packet. The host kernel then wraps it inside **another UDP packet (VXLAN or Geneve)** and sends it across the physical datacenter network. Cloud VPCs such as AWS use the same idea with the provider's own encapsulation, outside your host's kernel. Virtual networks sit *on top of* physical networks.
 2. **Transport Moving to User-Space (QUIC & DPDK):** Traditional TCP lives in the OS kernel, making upgrades take years. **HTTP/3 (QUIC)** moves congestion control, loss recovery, and TLS 1.3 into **user-space libraries** running over kernel UDP sockets — allowing browsers and servers to ship transport upgrades in weeks.
 3. **eBPF & Zero-Trust Service Mesh:** Static IP-based L3/L4 firewalls don't work well when Kubernetes Pods spin up and die every minute with changing IPs. Modern platforms combine **eBPF/XDP** (programmable packet filtering/load-balancing inside the Linux kernel) with **Layer 7 Service Meshes** (Envoy sidecars enforcing cryptographic identity via **mTLS** at Layer 7).
 
@@ -711,7 +716,7 @@ This is where theory becomes concrete. These four slides from Hussein Nasser's B
 | Feature | Layer 4 Proxy / Firewall | Layer 7 Load Balancer / CDN (Nginx, Envoy, ALB, Cloudflare) |
 | :--- | :--- | :--- |
 | **OSI Visibility** | IP (`SIP/DIP`) + TCP/UDP Port (`SPORT/DPORT`) | Full HTTP request: URL path, Headers, Cookies, Body |
-| **TLS Termination** | **No** (cannot read encrypted payload; passes TLS stream through) | **Yes** (decrypts TLS to inspect HTTP, then forwards or re-encrypts) |
+| **TLS Termination** | **Usually no** (passes the TLS stream through; some, such as AWS NLB with a TLS listener, can terminate it) | **Yes** (decrypts TLS to inspect HTTP, then forwards or re-encrypts) |
 | **Routing Basis** | `IP:Port` hashing, round-robin TCP connections | Content-based (`/api` → Backend A, `/images` → CDN cache) |
 | **Performance** | Very fast (minimal packet parsing) | Higher CPU cost (TLS decryption + HTTP parsing) |
 | **Security** | IP allow/block lists, port blocking, NAT, DDoS filtering | **WAF** (blocks SQLi, XSS), JWT auth, per-user rate limiting |
@@ -745,7 +750,7 @@ This is where theory becomes concrete. These four slides from Hussein Nasser's B
 | **Hub** | 1 | Nothing | Broadcasts electrical bits to all ports |
 | **Repeater** | 1 | Nothing | Regenerates and amplifies signals |
 | **Switch** | 2 | Destination MAC | Forwards frames to the correct port on a LAN |
-| **Bridge** | 2 | MAC address | Connects and segments two LAN collision domains |
+| **Bridge** | 2 | MAC address | Connects two LAN segments while keeping their collision domains separate |
 | **Router** | 3 | Destination IP | Routes packets between different IP networks |
 | **Layer 3 Switch** | 2–3 | MAC + IP | High-speed switch with hardware IP routing |
 | **Stateless Firewall** | 3–4 | IP + Port | Filters packets using static IP/port rules |
@@ -787,7 +792,7 @@ This is where theory becomes concrete. These four slides from Hussein Nasser's B
 | **A** | 7 — Application |
 
 ### PDU Memory (Bottom → Top)
-> **B**ig **F**at **P**eople **S**it **D**own **D**aily → **B**its, **F**rames, **P**ackets, **S**egments, **D**ata
+> **B**ig **F**at **P**eople **S**it **D**own **D**aily → **B**its, **F**rames, **P**ackets, **S**egments / **D**atagrams, **D**ata
 
 ---
 
@@ -868,7 +873,7 @@ This is where theory becomes concrete. These four slides from Hussein Nasser's B
 | :--- | :--- |
 | **Computer Networks: A Top-Down Approach** — *Kurose & Ross* | Best textbook; uses the 5-layer hybrid model with top-down clarity |
 | **TCP/IP Illustrated, Vol. 1** — *W. Richard Stevens* | Definitive packet-level reference on TCP, IP, and ICMP |
-| **High Performance Browser Networking** — *Ilya Grigorik* ([hpbn.co](https://hpbn.co)) | HTTP/1.1, HTTP/2, HTTP/3, TLS, WebSocket, and WebRTC |
+| **High Performance Browser Networking** — *Ilya Grigorik* ([hpbn.co](https://hpbn.co)) | HTTP/1.1, HTTP/2, TLS, WebSocket, and WebRTC (written before HTTP/3) |
 | [ByteByteGo — Network Protocols Run the Internet](https://blog.bytebytego.com/p/network-protocols-run-the-internet) | Visual overview of OSI, TCP/IP, and encapsulation |
 
 ### Topics for Further Investigation

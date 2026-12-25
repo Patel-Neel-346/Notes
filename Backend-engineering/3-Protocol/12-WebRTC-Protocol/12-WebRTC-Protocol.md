@@ -25,7 +25,7 @@ related:
 
 # 📹 WebRTC — Peer-to-Peer Media & Data Through NAT, STUN, TURN & ICE
 
-**WebRTC (Web Real-Time Communication)** is an open standard built directly into web browsers and mobile platforms that gives applications a clean API (`RTCPeerConnection`) for **ultra-low-latency peer-to-peer (P2P)** audio, video, and arbitrary data communication over **UDP**.
+**WebRTC (Web Real-Time Communication)** is an open standard built directly into web browsers and mobile platforms that gives applications a clean API (`RTCPeerConnection`) for **ultra-low-latency peer-to-peer (P2P)** audio, video, and arbitrary data communication, normally over **UDP** (it can fall back to TCP/TLS on networks that block UDP).
 
 ### Quick Mental Model
 
@@ -56,6 +56,9 @@ related:
 3. **Signaling:** A sends its Offer string to B over any temporary channel (WebSockets, HTTP `fetch`, QR code, or even WhatsApp). B computes an **Answer** string and sends it back to A.
 4. Once both sides have each other's SDP, signaling is no longer needed — A and B negotiate the shortest working path (`A1 ↔ B2`) and stream directly over **UDP**.
 
+> [!note] Encryption is mandatory
+> WebRTC traffic is always encrypted: audio/video uses **SRTP** (keys set up through a **DTLS** handshake), and DataChannels use **SCTP over DTLS**. Even a TURN relay only forwards encrypted bytes.
+
 ---
 
 ## 2. Network Address Translation (NAT) & The 4 NAT Types
@@ -67,15 +70,15 @@ To understand why WebRTC needs STUN, TURN, and ICE, you first have to understand
 ![NAT Translation Flow](images/nat-translation-flow.png)
 *Figure 2: Router (`10.0.0.1` LAN / `5.5.5.5` WAN) translates `10.0.0.2:8992` to `5.5.5.5:3333`, saves the mapping in its NAT table, and rewrites the `200 OK` reply back to `10.0.0.2:8992`.*
 
-- Devices on Wi-Fi/LAN have **private IPs** (`10.0.0.2`) that cannot be routed on the public internet; only your **router** holds a **public IP** (`5.5.5.5`).
+- Devices on Wi-Fi/LAN have **private IPs** (`10.0.0.2`) that cannot be routed on the public internet; only your **router** holds a **public IP** (`5.5.5.5`). (With carrier-grade NAT, even the router may not have a truly public IP.)
 - When `10.0.0.2` wants to reach `4.4.4.4:80`:
-  1. Subnet mask (`255.255.255.0` bitwise `AND`) shows `4.4.4.4` is outside the LAN, so the OS uses ARP to send the Layer 2 frame to the **Default Gateway** (`10.0.0.1`).
+  1. Subnet mask (`255.255.255.0` bitwise `AND`) shows `4.4.4.4` is outside the LAN, so the OS sends the packet to the **Default Gateway** (`10.0.0.1`), using ARP to find the gateway's MAC address for the Layer 2 frame.
   2. Router swaps `Source IP:Port` (`10.0.0.2:8992`) → (`5.5.5.5:3333`), records `(10.0.0.2:8992 ↔ 5.5.5.5:3333 ↔ 4.4.4.4:80)` in its **NAT Table**, and forwards the packet.
   3. When `4.4.4.4:80` replies to `5.5.5.5:3333`, the router looks up port `3333` in its NAT Table and forwards the reply back to `10.0.0.2:8992`.
 
 ### 2.2 The 4 NAT Types (And Which Ones Allow P2P)
 
-Routers enforce different security rules on *who* is allowed to send packets back into an open `External IP:Port` mapping (`5.5.5.5:3333`). *(Note: real router implementations vary, so routers are classified by these four standard behaviors.)*
+Routers enforce different security rules on *who* is allowed to send packets back into an open `External IP:Port` mapping (`5.5.5.5:3333`). *(Note: real router implementations vary. These four names are the classic model from the original STUN RFC 3489; RFC 4787 describes NATs more precisely by their mapping and filtering behavior.)*
 
 #### 1. One-to-One NAT (Full Cone NAT) — WebRTC Friendly ✅
 ![Full Cone NAT](images/nat-full-cone.png)
@@ -88,7 +91,7 @@ Routers enforce different security rules on *who* is allowed to send packets bac
 ![Address Restricted NAT](images/nat-address-restricted.png)
 *Figure 4: `4.4.4.4` and `3.3.3.3` pass (even on port `22`) because `10.0.0.2` previously communicated with those IP addresses; `9.8.1.2` is blocked.*
 
-- Router allows inbound packets to `5.5.5.5:3333` **only if the sender's Source IP already appears anywhere in the NAT table** (port does not need to match).
+- Router allows inbound packets to `5.5.5.5:3333` **only if the internal host has already sent a packet to the sender's IP** (the port does not need to match).
 
 #### 3. Port Restricted NAT — WebRTC Friendly ✅ (With Simultaneous Hole Punching)
 ![Port Restricted NAT](images/nat-port-restricted.png)
@@ -103,6 +106,7 @@ Routers enforce different security rules on *who* is allowed to send packets bac
 
 - The strictest NAT: each destination `(Dest IP, Dest Port)` gets a dedicated external port mapping tied exclusively to that exact remote `IP:Port`.
 - **Why Symmetric NAT kills STUN P2P:** Talking to a STUN server creates a mapping locked *only* to the STUN server's IP:Port. Sending that `5.5.5.5:3333` address to Peer B won't let Peer B reach you — your router drops Peer B's packets!
+- **Nuance:** if only *one* side is Symmetric and the other is Full Cone or Address Restricted, ICE can often still connect directly (it learns the new port from the incoming packet, a *peer-reflexive* candidate). Symmetric ↔ Symmetric, or Symmetric ↔ Port Restricted, usually needs TURN.
 
 ---
 
@@ -111,7 +115,7 @@ Routers enforce different security rules on *who* is allowed to send packets bac
 ### 3.1 STUN (Session Traversal Utilities for NAT)
 
 ![STUN Request and Response](images/stun-request-response.png)
-*Figure 7: Client asks STUN server (`9.9.9.9:3478`) "Who am I?" — STUN reads the router's translated source (`5.5.5.5:3333`) and writes it inside the response payload so the client learns its public endpoint.*
+*Figure 7: Client asks STUN server (`9.9.9.9:3478`) "Who am I?" — STUN reads the router's translated source (`5.5.5.5:3333`) and writes it inside the response payload (the `XOR-MAPPED-ADDRESS` attribute) so the client learns its public endpoint.*
 
 - **Default ports:** `3478` (`stun:`), or `5349` over TLS (`stuns:`).
 - **Why STUN is virtually free:** A STUN server simply reads the packet's outer `Source IP:Port` and echoes `"You are 5.5.5.5:3333"` inside the response payload — lightweight enough to run in a tiny container (which is why Google hosts public STUN servers free of charge).
@@ -127,7 +131,7 @@ Routers enforce different security rules on *who* is allowed to send packets bac
 ![TURN Relay Architecture](images/turn-relay-architecture.png)
 *Figure 10: When Symmetric NAT blocks direct P2P, both peers connect outbound to a TURN server, which relays traffic back and forth.*
 
-- **How TURN works:** Both peers open outbound NAT-friendly connections to a **TURN relay server** (e.g., open-source **coturn**), and all traffic routes through the TURN server.
+- **How TURN works:** Both peers open outbound NAT-friendly connections to a **TURN relay server** (e.g., open-source **coturn**), and all traffic routes through the TURN server. (Strictly, only one side needs to allocate a relay address; the other can send to it directly. TURN can be reached over UDP, TCP or TLS.)
 - **Cost reality:** Unlike lightweight STUN, **100% of audio, video, and data bytes pass through your TURN server** — costing bandwidth, public IPs, and compute. That is why TURN servers are private, credential-protected (`username` + `credential`), and never offered freely for unbounded production traffic.
 
 ---
@@ -139,13 +143,16 @@ Because neither peer knows upfront whether they share the same Wi-Fi LAN, sit be
 - **Host Candidates:** Local private IPv4/IPv6 addresses (fastest path if both devices share the same LAN/subnet).
 - **Server-Reflexive (`srflx`) Candidates:** Public `IP:Port` pairs discovered via **STUN**.
 - **Relayed Candidates:** Public `IP:Port` allocated on a **TURN** server as fallback.
+- **Peer-Reflexive (`prflx`) Candidates:** Addresses discovered later, during connectivity checks.
 
-Collecting ICE candidates (**ICE trickling**) takes measurable network time — sending an SDP before candidates finish gathering leaves an incomplete offer!
+ICE then pairs local and remote candidates, tests each pair with STUN connectivity checks, and picks the highest-priority pair that works (direct paths are preferred over relays).
+
+Collecting ICE candidates (**ICE gathering**) takes measurable network time — sending an SDP before gathering finishes leaves an incomplete offer, unless you send the remaining candidates afterwards (**Trickle ICE**, see §7).
 
 ### 4.2 SDP (Session Description Protocol)
-**SDP** is not a wire transport protocol — it is a plain-text **description format** (`key=value` lines such as `a=candidate:...`, media codecs, UDP profiles, and DTLS keys) containing everything a peer needs to connect to you.
+**SDP** is not a wire transport protocol — it is a plain-text **description format** (`key=value` lines such as `a=candidate:...`, media codecs, transport profiles, and the DTLS certificate fingerprint) containing everything a peer needs to connect to you.
 - Custom platforms like **Discord** modify/customize SDP fields to route audio through their own voice relay servers.
-- **Security note — Local IP Exposure & NAT Slipstreaming:** Because host candidates originally included raw private LAN IPs inside SDP, attacker Samy Kamkar demonstrated **NAT Slipstreaming** (abusing router Application Layer Gateway / ALG behavior to expose internal LAN ports). Modern browsers now obfuscate local host candidates with **mDNS `.local` addresses** unless media permissions are granted.
+- **Security note — Local IP Exposure & NAT Slipstreaming:** Host candidates originally put raw private LAN IPs inside SDP, which any web page could read. Security researcher Samy Kamkar's **NAT Slipstreaming** attack (abusing router Application Layer Gateway / ALG behavior to expose internal LAN ports) showed one way such information can be abused. Modern browsers now obfuscate local host candidates with **mDNS `.local` addresses** unless media permissions are granted.
 
 ### 4.3 Signaling (`Offer` ↔ `Answer`)
 WebRTC leaves **Signaling** completely up to you — WebSockets (`Socket.IO`), HTTP POST, QR codes, or WhatsApp:
@@ -156,10 +163,10 @@ sequenceDiagram
     participant Sig as Signaling Channel (e.g. WebSocket)
     participant B as Peer B (Answerer)
 
-    Note over A: Create Offer + gather ICE candidates -> setLocalDescription
+    Note over A: createOffer -> setLocalDescription (starts ICE gathering)
     A->>Sig: Send SDP Offer
     Sig->>B: Deliver SDP Offer
-    Note over B: setRemoteDescription(offer) -> Create Answer + gather ICE -> setLocalDescription
+    Note over B: setRemoteDescription(offer) -> createAnswer -> setLocalDescription (starts ICE gathering)
     B->>Sig: Send SDP Answer
     Sig->>A: Deliver SDP Answer
     Note over A: setRemoteDescription(answer)
@@ -172,6 +179,9 @@ sequenceDiagram
 ## 5. Hands-On Lab — Browser DevTools Chat (`RTCDataChannel`)
 
 You can run two-way P2P chat across **two browser tabs** right inside Chrome DevTools Console without any backend or NPM packages.
+
+> [!note]
+> No `iceServers` are configured here, so only host candidates are gathered. This works on one machine or LAN, not across the internet (add a STUN server as in §7).
 
 ### Tab 1 — Peer A (Initiator / Offerer)
 ```javascript
@@ -245,15 +255,15 @@ rc.dc.send("Fine, what about you?");
 ### Cons & Scaling Reality
 - **TURN Servers Are Costly:** Relayed traffic under Symmetric NAT consumes real bandwidth, IP addresses, and server infrastructure.
 - **P2P Mesh Collapses With Multiple Participants:**
-  - In a pure P2P mesh, every participant must open a separate peer connection to *every other* participant ($\frac{N(N-1)}{2}$ links; a 100-person room requires ~4,950 peer streams, uploading 99 copies of your video!).
-  - **Real-world fix (e.g., Discord):** Large group calls abandon pure P2P mesh and route everyone into a centralized media server (**SFU — Selective Forwarding Unit** or custom voice servers) so each client uploads **1** stream to the server and downloads mixed/forwarded streams cleanly.
+  - In a pure P2P mesh, every participant must open a separate peer connection to *every other* participant ($\frac{N(N-1)}{2}$ links; a 100-person room requires ~4,950 peer connections, with each person uploading 99 copies of their video!).
+  - **Real-world fix (e.g., Discord):** Large group calls abandon pure P2P mesh and route everyone into a centralized media server (**SFU — Selective Forwarding Unit** or custom voice servers) so each client uploads **1** stream to the server and downloads the others' streams from it. An SFU only **forwards** streams; a server that **mixes** them into one is called an **MCU**.
 
 ---
 
 ## 7. Beyond Basics — Media Tracks, Trickle ICE & `coturn`
 
-- **Sending Camera & Mic Instead of Text:** Call `navigator.mediaDevices.getUserMedia({ video: true, audio: true })` to obtain a `MediaStream`, then push tracks into the connection with `lc.addTrack(track, stream)` — the exact same ICE/SDP handshake connects the video!
-- **Late / Trickle Candidates (`addIceCandidate`):** In production apps using WebSockets, instead of waiting for *all* ICE candidates before sending the SDP, send the initial SDP immediately and forward each `e.candidate` from `onicecandidate` as it arrives; the remote peer merges it live via `pc.addIceCandidate(candidate)`.
+- **Sending Camera & Mic Instead of Text:** Call `navigator.mediaDevices.getUserMedia({ video: true, audio: true })` to obtain a `MediaStream`, then push tracks into the connection with `lc.addTrack(track, stream)` — the exact same ICE/SDP handshake connects the video! Add tracks **before** creating the offer (adding later requires renegotiation), and receive them on the other side with `pc.ontrack`.
+- **Late / Trickle Candidates (`addIceCandidate`):** In production apps using WebSockets, instead of waiting for *all* ICE candidates before sending the SDP, send the initial SDP immediately and forward each `e.candidate` from `onicecandidate` as it arrives; the remote peer merges it live via `pc.addIceCandidate(candidate)` (call it only after `setRemoteDescription` has been applied).
 - **Configuring STUN & Authenticated TURN (`coturn`):**
   ```javascript
   const pc = new RTCPeerConnection({
@@ -303,4 +313,7 @@ rc.dc.send("Fine, what about you?");
 
 - [MDN Web Docs — WebRTC API](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API)
 - [RFC 8445 — Interactive Connectivity Establishment (ICE)](https://www.rfc-editor.org/rfc/rfc8445)
+- [RFC 8489 — STUN](https://www.rfc-editor.org/rfc/rfc8489)
+- [RFC 8656 — TURN](https://www.rfc-editor.org/rfc/rfc8656)
+- [RFC 8838 — Trickle ICE](https://www.rfc-editor.org/rfc/rfc8838)
 - [coturn — Open Source TURN and STUN Server](https://github.com/coturn/coturn)

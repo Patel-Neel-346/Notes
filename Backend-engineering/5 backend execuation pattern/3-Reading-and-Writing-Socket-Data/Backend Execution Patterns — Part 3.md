@@ -37,33 +37,33 @@ related:
 
 ## 📑 Contents
 
-1. [Where this note continues from](#1-where-this-note-continues-from)
-2. [The four important socket structures](#2-the-four-important-socket-structures)
-3. [What is a buffer?](#3-what-is-a-buffer)
-4. [Receiving data: client to backend](#4-receiving-data-client-to-backend)
-5. [TCP acknowledgements and receive-window flow control](#5-tcp-acknowledgements-and-receive-window-flow-control)
-6. [The `read()` system call and the kernel-to-user copy](#6-the-read-system-call-and-the-kernel-to-user-copy)
-7. [Why copying costs performance](#7-why-copying-costs-performance)
-8. [Readiness I/O: `select`, `poll`, and `epoll`](#8-readiness-io-select-poll-and-epoll)
-9. [`io_uring`: submitting reads and receiving completions](#9-io_uring-submitting-reads-and-receiving-completions)
-10. [Zero-copy: what it means and what it does not mean](#10-zero-copy-what-it-means-and-what-it-does-not-mean)
-11. [TLS: where encryption and decryption happen](#11-tls-where-encryption-and-decryption-happen)
-12. [HTTP parsing and the job of Node.js and Express](#12-http-parsing-and-the-job-of-nodejs-and-express)
-13. [Sending data: backend to client](#13-sending-data-backend-to-client)
-14. [Send buffering, TCP segmentation, and Nagle's algorithm](#14-send-buffering-tcp-segmentation-and-nagles-algorithm)
-15. [Backpressure: what happens when one side is too slow?](#15-backpressure-what-happens-when-one-side-is-too-slow)
-16. [Complete example: one HTTPS API request and response](#16-complete-example-one-https-api-request-and-response)
-17. [Where the work happens: kernel, runtime, library, and application](#17-where-the-work-happens-kernel-runtime-library-and-application)
-18. [Important corrections and common misconceptions](#18-important-corrections-and-common-misconceptions)
-19. [Practical experiments and Linux commands](#19-practical-experiments-and-linux-commands)
-20. [Glossary](#20-glossary)
-21. [Knowledge-check questions](#21-knowledge-check-questions)
-22. [What happens to a process when `read()` blocks?](#22-what-happens-to-a-process-when-read-blocks)
-23. [I/O mechanisms across operating systems](#23-io-mechanisms-across-operating-systems)
-24. [The lecture's Telnet `ls` example and Nagle's algorithm](#24-the-lectures-telnet-ls-example-and-nagles-algorithm)
-25. [The lecture's `curl` example and the latency trade-off](#25-the-lectures-curl-example-and-the-latency-trade-off)
-26. [The October 2022 zero-copy proposal mentioned in the video](#26-the-october-2022-zero-copy-proposal-mentioned-in-the-video)
-27. [Full lecture coverage checklist and transcript clarifications](#27-full-lecture-coverage-checklist-and-transcript-clarifications)
+1. [[#1. Where this note continues from|Where this note continues from]]
+2. [[#2. The four important socket structures|The four important socket structures]]
+3. [[#3. What is a buffer?|What is a buffer?]]
+4. [[#4. Receiving data: client to backend|Receiving data: client to backend]]
+5. [[#5. TCP acknowledgements and receive-window flow control|TCP acknowledgements and receive-window flow control]]
+6. [[#6. The `read()` system call and the kernel-to-user copy|The `read()` system call and the kernel-to-user copy]]
+7. [[#7. Why copying costs performance|Why copying costs performance]]
+8. [[#8. Readiness I/O: `select`, `poll`, and `epoll`|Readiness I/O: `select`, `poll`, and `epoll`]]
+9. [[#9. `io_uring`: submitting reads and receiving completions|`io_uring`: submitting reads and receiving completions]]
+10. [[#10. Zero-copy: what it means and what it does not mean|Zero-copy: what it means and what it does not mean]]
+11. [[#11. TLS: where encryption and decryption happen|TLS: where encryption and decryption happen]]
+12. [[#12. HTTP parsing and the job of Node.js and Express|HTTP parsing and the job of Node.js and Express]]
+13. [[#13. Sending data: backend to client|Sending data: backend to client]]
+14. [[#14. Send buffering, TCP segmentation, and Nagle's algorithm|Send buffering, TCP segmentation, and Nagle's algorithm]]
+15. [[#15. Backpressure: what happens when one side is too slow?|Backpressure: what happens when one side is too slow?]]
+16. [[#16. Complete example: one HTTPS API request and response|Complete example: one HTTPS API request and response]]
+17. [[#17. Where the work happens: kernel, runtime, library, and application|Where the work happens: kernel, runtime, library, and application]]
+18. [[#18. Important corrections and common misconceptions|Important corrections and common misconceptions]]
+19. [[#19. Practical experiments and Linux commands|Practical experiments and Linux commands]]
+20. [[#20. Glossary|Glossary]]
+21. [[#21. Knowledge-check questions|Knowledge-check questions]]
+22. [[#22. What happens to a process when `read()` blocks?|What happens to a process when `read()` blocks?]]
+23. [[#23. I/O mechanisms across operating systems|I/O mechanisms across operating systems]]
+24. [[#24. The lecture's Telnet `ls` example and Nagle's algorithm|The lecture's Telnet `ls` example and Nagle's algorithm]]
+25. [[#25. The lecture's `curl` example and the latency trade-off|The lecture's `curl` example and the latency trade-off]]
+26. [[#26. The October 2022 zero-copy proposal mentioned in the video|The October 2022 zero-copy proposal mentioned in the video]]
+27. [[#27. Full lecture coverage checklist and transcript clarifications|Full lecture coverage checklist and transcript clarifications]]
 
 ---
 
@@ -155,19 +155,19 @@ A simplified picture:
 
 ```text
 LISTENING SOCKET
-+--------------------------+
-| Incoming  --> SYN/request state      |
-| connects  --> Completed accept queue |
-+--------------------------+
-            | accept()
-            v
++---------------------------------------+
+| Incoming   -->  SYN / request state   |
+| connects   -->  Completed accept queue|
++---------------------------------------+
+                    | accept()
+                    v
 CONNECTED SOCKET
-+--------------------------+
-| Peer data --> | Receive buffer | --> application reads
-|               |                |
-| Application   | Send buffer    | --> TCP sends to peer
-| writes    --> |                |
-+--------------------------+
+                 +----------------+
+Peer data    --> | Receive buffer | --> application reads
+                 +----------------+
+Application      +----------------+
+writes       --> | Send buffer    | --> TCP sends to peer
+                 +----------------+
 ```
 
 > [!important] Queues vs Buffers
@@ -519,7 +519,7 @@ flowchart TD
 - Application registers interest persistently in a kernel interest list (`epoll_ctl()`), and `epoll_wait()` returns only active/ready events ($O(k)$ ready list). *(Cannot monitor regular disk files — fails with `EPERM`.)*
 - Supports two trigger modes:
   - **Level-triggered (LT, default):** As long as unread bytes remain in the receive buffer, `epoll_wait()` keeps reporting readiness.
-  - **Edge-triggered (`EPOLLET`):** Notification fires only on state transitions. Must use non-blocking sockets and drain `read()`/`recv()` until `EAGAIN`, or leftover bytes will stall without new notifications.
+  - **Edge-triggered (`EPOLLET`):** Notification fires only when something changes (for example, new data arrives). Must use non-blocking sockets and drain `read()`/`recv()` until `EAGAIN`, or leftover bytes will stall without new notifications.
 
 ### 8.5 Readiness is not completion
 
@@ -558,7 +558,7 @@ The backend does not sit inside a blocking `read()` while waiting for data; it c
 
 For an asynchronous read/recv SQE (`IORING_OP_READ` / `IORING_OP_RECV`), the kernel checks if the receive buffer has bytes. If empty, it arms an internal poll hook on the socket and **keeps the SQE pending asynchronously** while returning control to userspace until socket data arrives (subject to flags/options).
 
-*Note: `io_uring` does not mean every operation runs on a separate background thread or avoids waiting internally when blocking VFS operations are required (`io_wqe`).*
+*Note: `io_uring` does not mean every operation runs on a separate background thread or avoids waiting internally. When an operation would really block, it can be handed to kernel worker threads (`io-wq`).*
 
 ### 9.3 What is shared between user space and kernel space?
 
@@ -570,34 +570,24 @@ The `io_uring` interface shares ring memory for **SQEs, CQEs, and ring indices**
 
 `io_uring` offers specialized buffer optimizations:
 
-- **Registered buffers (`IORING_REGISTER_BUFFERS`):** User memory pages are pinned/registered with the kernel once ahead of time, reducing repeated per-I/O page-pinning setup overhead.
+- **Registered buffers (`IORING_REGISTER_BUFFERS`):** User memory pages are pinned/registered with the kernel once ahead of time, reducing repeated per-I/O page-pinning setup overhead. They are used by specific operations such as `IORING_OP_READ_FIXED`/`WRITE_FIXED`, not by a plain `recv`.
 - **Provided buffers / Buffer rings:** User space provides a pool of receive buffers; when packet data arrives, the kernel automatically picks an available buffer from the ring and reports its buffer ID in the CQE.
 - **Zero-copy send/receive features:** Specific opt-in operations (e.g., `IORING_OP_SEND_ZC`) can reduce payload copies under strict kernel requirements, separate from ordinary `io_uring` reads.
 
 ### 9.5 Multishot operations
 
-Some `io_uring` operations support **multishot** (`IORING_RECV_MULTISHOT`, `IORING_ACCEPT_MULTISHOT`), allowing **one submitted SQE** to keep producing multiple CQEs (`IORING_CQE_F_MORE` set) as packets or connections arrive, cutting submission syscall overhead even further.
+Some `io_uring` operations support **multishot** (`IORING_RECV_MULTISHOT`, `IORING_ACCEPT_MULTISHOT`), allowing **one submitted SQE** to keep producing multiple CQEs (`IORING_CQE_F_MORE` set) as packets or connections arrive, cutting submission syscall overhead even further. Multishot accept needs Linux 5.19+; multishot receive needs 6.0+ and must be used with provided buffers, because the application cannot know in advance how many buffers will be needed.
 
 ### 9.6 `epoll` versus `io_uring`
 
-- **Main model:**
-  - *`epoll`:* Readiness notification
-  - *`io_uring`:* Operation submission + completion
-- **Application asks:**
-  - *`epoll`:* "Which FD is ready?"
-  - *`io_uring`:* "Perform this I/O operation and tell me when done."
-- **Payload read:**
-  - *`epoll`:* Requires a subsequent `read()` / `recv()` syscall
-  - *`io_uring`:* Can be the submitted SQE operation itself
-- **Shared rings:**
-  - *`epoll`:* No shared SQ/CQ ring pair like `io_uring`
-  - *`io_uring`:* Shared SQ/CQ ring buffers
-- **Completion result:**
-  - *`epoll`:* Readiness flag (`EPOLLIN`), not byte count
-  - *`io_uring`:* CQE contains actual byte count / FD / `-errno`
-- **Typical benefit:**
-  - *`epoll`:* Efficiently monitor many concurrent sockets
-  - *`io_uring`:* Batched async I/O, lower syscall overhead, native file + socket async ops
+| Aspect | `epoll` | `io_uring` |
+| --- | --- | --- |
+| Main model | Readiness notification | Operation submission + completion |
+| Application asks | "Which FD is ready?" | "Perform this I/O operation and tell me when done." |
+| Payload read | Requires a subsequent `read()` / `recv()` syscall | Can be the submitted SQE operation itself |
+| Shared rings | No shared SQ/CQ ring pair like `io_uring` | Shared SQ/CQ ring buffers |
+| Completion result | Readiness flag (`EPOLLIN`), not byte count | CQE contains actual byte count / FD / `-errno` |
+| Typical benefit | Efficiently monitor many concurrent sockets | Batched async I/O, lower syscall overhead, native file + socket async ops |
 
 Neither interface automatically makes an application fast — memory management, CPU work, TLS, HTTP parsing, and database latency still dominate real-world services.
 
@@ -644,12 +634,12 @@ Letting components refer safely to shared/registered pages can avoid extra copie
 
 - **`sendfile()`:** Transfers file bytes straight to a socket inside kernel space without reading into a user-space buffer first.
 - **`splice()`:** Moves bytes between supported FDs via a kernel pipe without copying into normal user-space memory.
-- **`MSG_ZEROCOPY`:** Reduces user-to-kernel copies for large socket sends, requiring asynchronous socket error-queue completion notifications before freeing buffers.
+- **`MSG_ZEROCOPY`:** Reduces user-to-kernel copies for large socket sends, requiring the `SO_ZEROCOPY` socket option and asynchronous completion notifications on the socket error queue before the buffers can be reused. It is usually worth it only for large sends (about 10 KB or more).
 - **`io_uring` zero-copy / registered / provided buffers:** Specific opt-in kernel ops and buffer pools reduce setup or send copies on supported kernels — ordinary `io_uring` is *not* automatically zero-copy.
 
 ### 10.5 TLS complicates zero-copy
 
-TLS must encrypt plaintext into ciphertext and decrypt ciphertext into plaintext. That cryptographic transformation requires touching bytes and writing transformed output buffers — neutralizing plain `sendfile()` unless **Kernel TLS (`kTLS`)** + NIC hardware offload handles record crypto inside the kernel/NIC!
+TLS must encrypt plaintext into ciphertext and decrypt ciphertext into plaintext. That cryptographic transformation requires touching bytes and writing transformed output buffers — so plain `sendfile()` cannot be used for HTTPS with user-space TLS. **Kernel TLS (`kTLS`)** moves record encryption into the kernel and makes `sendfile()` possible again; with NIC hardware offload, even the extra encrypted copy in kernel memory can be avoided.
 
 ---
 
@@ -743,7 +733,7 @@ After TLS decryption (for HTTPS), the HTTP parser receives plaintext HTTP bytes,
 POST /api/orders HTTP/1.1
 Host: api.example.com
 Content-Type: application/json
-Content-Length: 31
+Content-Length: 33
 Authorization: Bearer <token>
 
 {"productId":"P100","quantity":2}
@@ -860,7 +850,7 @@ A successful `send()` return **only** means the local OS accepted those bytes in
 - The remote application read them.
 - The user saw the UI update.
 
-Also, `send()` can execute a **partial write** (accepting fewer bytes than requested when send buffers are nearly full), which runtimes handle by queuing/retaining unwritten tail chunks.
+Also, on a non-blocking socket `send()` can do a **partial write** (accepting fewer bytes than requested when send buffers are nearly full), which runtimes handle by keeping the unwritten tail and sending it later. If there is no space at all it returns `EAGAIN`; a blocking socket instead sleeps until space is available.
 
 ### 13.3 Kernel send buffer
 
@@ -883,7 +873,7 @@ the peer might read `"AB"` in a single `recv()`. TCP never preserves `send()` bo
 
 ### 14.2 MSS
 
-**Maximum Segment Size (MSS)** is the largest TCP payload allowed inside a single TCP segment (excluding IP and TCP headers), negotiated during the 3-way handshake based on path MTU (e.g., `1,460` bytes on standard `1,500`-byte Ethernet MTU with 20B IPv4 + 20B TCP).
+**Maximum Segment Size (MSS)** is the largest TCP payload allowed inside a single TCP segment (excluding IP and TCP headers), advertised by each side in its `SYN` during the 3-way handshake (each direction can differ) and usually derived from the MTU (e.g., `1,460` bytes on standard `1,500`-byte Ethernet MTU with 20B IPv4 + 20B TCP; TCP options such as timestamps reduce the usable payload a bit more).
 
 ### 14.3 Nagle's algorithm
 
@@ -894,7 +884,7 @@ the peer might read `"AB"` in a single `recv()`. TCP never preserves `send()` bo
 
 ### 14.4 `TCP_NODELAY`
 
-Setting socket option **`TCP_NODELAY`** disables Nagle's algorithm so small writes flush immediately without coalescing delays — a classic **latency vs packet-efficiency trade-off** (frequently enabled by default in HTTP servers, RPC engines, and clients like Node `net`/`http` or `curl` where immediate flushing is desired).
+Setting socket option **`TCP_NODELAY`** disables Nagle's algorithm so small writes flush immediately without coalescing delays — a classic **latency vs packet-efficiency trade-off**. Many HTTP servers, RPC libraries, and clients set it by default: `curl` does, and so does Node's `http` server (`noDelay: true` since Node 18). A plain Node `net` socket still has Nagle enabled until you call `socket.setNoDelay()`.
 
 ### 14.5 Do not confuse Nagle with "wait until MSS is full"
 
@@ -1034,21 +1024,23 @@ sequenceDiagram
 
 ## 17. Where the work happens: kernel, runtime, library, and application
 
-- **Receive Ethernet frames:** NIC + driver
-- **DMA receive handling:** NIC + driver + memory subsystem
-- **IP/TCP processing:** Linux kernel
-- **TCP connection state and ordering:** Linux kernel
-- **Socket receive/send buffering:** Linux kernel
-- **`read()` / `recv()` / `send()` syscalls:** Kernel interface, invoked by runtime/application
-- **Async event-loop scheduling:** Runtime + OS readiness/completion interface (`epoll` / `io_uring`)
-- **TLS record decryption/encryption:** TLS implementation (commonly user space; `kTLS`/NIC offload or reverse proxy otherwise)
-- **HTTP parsing:** HTTP implementation in runtime (`llhttp` in Node.js)
-- **Express routing and middleware:** Express
-- **Authentication & authorization logic:** Application / middleware
-- **Database query:** Application + database client + database server
-- **JSON serialization:** Runtime / framework / application libraries
-- **TCP segmentation & retransmission:** Linux kernel TCP stack
-- **Physical frame transmission:** Driver + NIC
+| Task | Who does it |
+| --- | --- |
+| Receive Ethernet frames | NIC + driver |
+| DMA receive handling | NIC + driver + memory subsystem |
+| IP/TCP processing | Linux kernel |
+| TCP connection state and ordering | Linux kernel |
+| Socket receive/send buffering | Linux kernel |
+| `read()` / `recv()` / `send()` syscalls | Kernel interface, invoked by runtime/application |
+| Async event-loop scheduling | Runtime + OS readiness/completion interface (`epoll` / `io_uring`) |
+| TLS record decryption/encryption | TLS implementation (commonly user space; `kTLS`/NIC offload or reverse proxy otherwise) |
+| HTTP parsing | HTTP implementation in runtime (`llhttp` in Node.js) |
+| Express routing and middleware | Express |
+| Authentication & authorization logic | Application / middleware |
+| Database query | Application + database client + database server |
+| JSON serialization | Runtime / framework / application libraries |
+| TCP segmentation & retransmission | Linux kernel TCP stack |
+| Physical frame transmission | Driver + NIC |
 
 ### A useful mental model
 
@@ -1070,7 +1062,7 @@ Before this 4-line callback ever runs, the OS and runtime already handled connec
 - **18.3 "TCP preserves each `send()` call as a separate message"** → *Incorrect.* TCP is an unframed byte stream; writes may coalesce or split arbitrarily.
 - **18.4 "A successful `send()` means the client received the response"** → *Incorrect.* It usually means the local OS accepted bytes into its send path.
 - **18.5 "`epoll` reads the data for us"** → *Incorrect.* `epoll` reports readiness (`EPOLLIN`/`EPOLLOUT`); the app still calls `read()`/`recv()`.
-- **18.6 "`io_uring` is automatically zero-copy"** → *Incorrect.* Shared SQ/CQ rings avoid syscall dispatch overhead, not payload copies unless opt-in zero-copy features are used.
+- **18.6 "`io_uring` is automatically zero-copy"** → *Incorrect.* Shared SQ/CQ rings reduce system-call overhead, not payload copies unless opt-in zero-copy features are used.
 - **18.7 "All HTTPS decryption happens in the Linux kernel"** → *Incorrect* for the typical user-space TLS path (`OpenSSL` in Node/Python/Go). `kTLS`, NIC offload, or reverse proxies alter that boundary.
 - **18.8 "Express receives raw packets"** → *Incorrect.* Express consumes Node's parsed `IncomingMessage`/`ServerResponse` abstractions.
 - **18.9 "The receive buffer is the same as the accept queue"** → *Incorrect.* Accept queue holds completed connections awaiting `accept()`; receive buffer holds incoming stream bytes on an accepted/established socket.
@@ -1108,7 +1100,7 @@ Socket descriptors typically appear as symlinks to `socket:[inode]`.
 ### 19.4 Trace socket-related system calls
 
 ```bash
-strace -f -e trace=network,read,write -p <PID>
+strace -f -e trace=network,read,write,epoll_wait -p <PID>
 ```
 
 Shows `accept4`, `recvfrom`, `sendto`, `read`, `write` in live processes (use carefully in production due to tracing overhead).
@@ -1175,7 +1167,7 @@ Start with plain HTTP to inspect socket I/O and framing cleanly before layering 
 
 ## 21. Knowledge-check questions
 
-Try answering these before expanding the answers below:
+Try answering these before reading the answers below:
 
 1. After the TCP handshake completes, has the backend necessarily read an HTTP request?
 2. What is the difference between the accept queue and a socket receive buffer?
@@ -1355,7 +1347,7 @@ The instructor mentions that `curl` disables Nagle's algorithm (`TCP_NODELAY`) s
 
 ### 25.1 What the transcript does and does not establish
 
-The VTT states that `curl` disables Nagle, without citing a specific `curl` version, flag, or source commit. For hands-on proof, inspect `setsockopt(..., IPPROTO_TCP, TCP_NODELAY, ...)` in a small test program or run `strace`/`tcpdump` on your system's `curl` binary.
+The VTT states that `curl` disables Nagle, without citing a version or flag. The curl documentation confirms it: `TCP_NODELAY` is set by default (`--tcp-nodelay`; default since curl 7.50.2), and `--no-tcp-nodelay` turns it off. For hands-on proof, inspect `setsockopt(..., IPPROTO_TCP, TCP_NODELAY, ...)` in a small test program or run `strace`/`tcpdump` on your system's `curl` binary.
 
 ### 25.2 When would a backend care?
 
@@ -1382,6 +1374,8 @@ Even with shared buffers, buffer ownership, lifetime, pinning, synchronization, 
 ### 26.2 Historical proposal versus current Linux features
 
 Because the transcript only describes a proposal under discussion in Oct 2022 without citing patch numbers or merge commits, do not treat that specific anecdote as a fixed shipped API. Modern Linux provides distinct zero-copy mechanisms for specific workloads — `sendfile()`, `splice()`, `MSG_ZEROCOPY`, `AF_XDP`, and `io_uring` registered/provided-buffer/ZC ops — none of which automatically eliminate all copies on every HTTPS path.
+
+For the **receive** direction specifically, Linux has `TCP_ZEROCOPY_RECEIVE` (maps received pages into the process with `mmap()`, with strict alignment requirements) and, since Linux 6.15, `io_uring` zero-copy receive (needs NIC support).
 
 ### 26.3 How this relates to `io_uring`
 

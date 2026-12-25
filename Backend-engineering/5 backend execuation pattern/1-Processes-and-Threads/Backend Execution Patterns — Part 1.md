@@ -38,32 +38,32 @@ related:
 
 ## 📑 Table of Contents
 
-1. [Why backend execution patterns matter](#1-why-backend-execution-patterns-matter)
-2. [The big picture: from starting a server to handling a request](#2-the-big-picture-from-starting-a-server-to-handling-a-request)
-3. [What is a process?](#3-what-is-a-process)
-4. [What is a thread?](#4-what-is-a-thread)
-5. [Process vs thread](#5-process-vs-thread)
-6. [How memory is assigned to a process](#6-how-memory-is-assigned-to-a-process)
-7. [What happens when a backend application starts](#7-what-happens-when-a-backend-application-starts)
-8. [How the CPU executes and schedules work](#8-how-the-cpu-executes-and-schedules-work)
-9. [Concurrency vs parallelism](#9-concurrency-vs-parallelism)
-10. [Multiple processes and multiple threads](#10-multiple-processes-and-multiple-threads)
-11. [Race conditions and shared memory](#11-race-conditions-and-shared-memory)
-12. [Locks, mutexes, semaphores, and critical sections](#12-locks-mutexes-semaphores-and-critical-sections)
-13. [Async mutexes: why asynchronous code needs a different kind of lock](#13-async-mutexes-why-asynchronous-code-needs-a-different-kind-of-lock)
-14. [I/O-bound vs CPU-bound backend work](#14-io-bound-vs-cpu-bound-backend-work)
-15. [How Node.js handles a single JavaScript thread and asynchronous work](#15-how-nodejs-handles-a-single-javascript-thread-and-asynchronous-work)
-16. [How Go handles goroutines and multiple CPU cores](#16-how-go-handles-goroutines-and-multiple-cpu-cores)
-17. [Redis snapshots, fork, and copy-on-write](#17-redis-snapshots-fork-and-copy-on-write)
-18. [Database contention example: SQL Server clustered index inserts](#18-database-contention-example-sql-server-clustered-index-inserts)
-19. [Process IDs, thread IDs, and useful operating-system terms](#19-process-ids-thread-ids-and-useful-operating-system-terms)
-20. [How many processes or threads should a backend use?](#20-how-many-processes-or-threads-should-a-backend-use)
-21. [Backend engineering checklist](#21-backend-engineering-checklist)
-22. [Tricky questions and answers](#22-tricky-questions-and-answers)
-23. [Practical experiments](#23-practical-experiments)
-24. [What this lecture has not covered yet](#24-what-this-lecture-has-not-covered-yet)
-25. [Glossary](#25-glossary)
-- [Final mental model](#final-mental-model)
+1. [[#1. Why backend execution patterns matter|Why backend execution patterns matter]]
+2. [[#2. The big picture: from starting a server to handling a request|The big picture: from starting a server to handling a request]]
+3. [[#3. What is a process?|What is a process?]]
+4. [[#4. What is a thread?|What is a thread?]]
+5. [[#5. Process vs thread|Process vs thread]]
+6. [[#6. How memory is assigned to a process|How memory is assigned to a process]]
+7. [[#7. What happens when a backend application starts|What happens when a backend application starts]]
+8. [[#8. How the CPU executes and schedules work|How the CPU executes and schedules work]]
+9. [[#9. Concurrency vs parallelism|Concurrency vs parallelism]]
+10. [[#10. Multiple processes and multiple threads|Multiple processes and multiple threads]]
+11. [[#11. Race conditions and shared memory|Race conditions and shared memory]]
+12. [[#12. Locks, mutexes, semaphores, and critical sections|Locks, mutexes, semaphores, and critical sections]]
+13. [[#13. Async mutexes: why asynchronous code needs a different kind of lock|Async mutexes: why asynchronous code needs a different kind of lock]]
+14. [[#14. I/O-bound vs CPU-bound backend work|I/O-bound vs CPU-bound backend work]]
+15. [[#15. How Node.js handles a single JavaScript thread and asynchronous work|How Node.js handles a single JavaScript thread and asynchronous work]]
+16. [[#16. How Go handles goroutines and multiple CPU cores|How Go handles goroutines and multiple CPU cores]]
+17. [[#17. Redis snapshots, fork, and copy-on-write|Redis snapshots, fork, and copy-on-write]]
+18. [[#18. Database contention example: SQL Server clustered index inserts|Database contention example: SQL Server clustered index inserts]]
+19. [[#19. Process IDs, thread IDs, and useful operating-system terms|Process IDs, thread IDs, and useful operating-system terms]]
+20. [[#20. How many processes or threads should a backend use?|How many processes or threads should a backend use?]]
+21. [[#21. Backend engineering checklist|Backend engineering checklist]]
+22. [[#22. Tricky questions and answers|Tricky questions and answers]]
+23. [[#23. Practical experiments|Practical experiments]]
+24. [[#24. What this lecture has not covered yet|What this lecture has not covered yet]]
+25. [[#25. Glossary|Glossary]]
+- [[#Final mental model|Final mental model]]
 
 ---
 
@@ -78,7 +78,7 @@ app.get("/orders", async (req, res) => {
 });
 ```
 
-But this code hides several layers of work:
+But this code hides several layers of work, and it raises some important questions:
 
 - **The main questions:**
   - How does an application become a running process?
@@ -139,13 +139,15 @@ Your language runtime translates higher-level application behavior into operatio
 
 ### A backend has multiple execution layers
 
-- **Application:** Business logic, routes, validation
-- **Runtime:** Executes language code and manages asynchronous work
-- **Operating system:** Processes, threads, memory, scheduling, I/O
-- **CPU:** Executes machine instructions
-- **RAM:** Stores active program data and instructions
-- **Network stack:** Moves network data between applications and machines
-- **Database:** Executes queries and manages database data and concurrency
+| Layer | Responsibility |
+| --- | --- |
+| Application | Business logic, routes, validation |
+| Runtime | Executes language code and manages asynchronous work |
+| Operating system | Processes, threads, memory, scheduling, I/O |
+| CPU | Executes machine instructions |
+| RAM | Stores active program data and instructions |
+| Network stack | Moves network data between applications and machines |
+| Database | Executes queries and manages database data and concurrency |
 
 > [!note] Remember
 > A backend application's execution model is a combination of the language runtime and the operating system, not just the programming language.
@@ -312,36 +314,18 @@ This is why synchronization mechanisms such as **mutexes** and **atomic operatio
 
 ## 5. Process vs thread
 
-- **Meaning:**
-  - *Process:* Running program instance
-  - *Thread:* Execution path inside a process
-- **Address space:**
-  - *Process:* Normally separate
-  - *Thread:* Shared with other threads in the process
-- **Heap:**
-  - *Process:* Process-specific address space
-  - *Thread:* Shared process heap
-- **Stack:**
-  - *Process:* Has thread stack(s)
-  - *Thread:* Each thread has its own stack
-- **CPU registers:**
-  - *Process:* Each executing thread has its own state
-  - *Thread:* Own register state
-- **Isolation:**
-  - *Process:* Stronger isolation
-  - *Thread:* Less isolation
-- **Communication:**
-  - *Process:* Often IPC
-  - *Thread:* Shared memory can be used directly
-- **Creation cost:**
-  - *Process:* Generally higher
-  - *Thread:* Generally lower
-- **Failure impact:**
-  - *Process:* Often isolated from other processes
-  - *Thread:* A serious thread failure can affect the whole process
-- **Synchronization:**
-  - *Process:* IPC or shared-memory synchronization
-  - *Thread:* Locks, atomics, condition variables, etc.
+| Aspect | Process | Thread |
+| --- | --- | --- |
+| Meaning | Running program instance | Execution path inside a process |
+| Address space | Normally separate | Shared with other threads in the process |
+| Heap | Process-specific address space | Shared process heap |
+| Stack | Has thread stack(s) | Each thread has its own stack |
+| CPU registers | Each executing thread has its own state | Own register state |
+| Isolation | Stronger isolation | Less isolation |
+| Communication | Often IPC | Shared memory can be used directly |
+| Creation cost | Generally higher | Generally lower |
+| Failure impact | Often isolated from other processes | A serious thread failure can affect the whole process |
+| Synchronization | IPC or shared-memory synchronization | Locks, atomics, condition variables, etc. |
 
 ### Memory picture
 
@@ -536,6 +520,16 @@ Node.js requests the operating system to create and bind a socket, then listen f
 
 - **Step 7 — The process becomes idle or runnable as work arrives:** The application may wait for network events. Waiting for I/O does not necessarily mean the CPU is continuously executing the application.
 
+```mermaid
+flowchart TD
+  A["Shell: node server.js"] --> B["OS creates process (PID)"]
+  B --> C["Executable + shared libraries mapped into virtual memory"]
+  C --> D["Node.js runtime starts (V8 + event loop)"]
+  D --> E["server.js is loaded and executed"]
+  E --> F["socket() -> bind() -> listen() on port 3000"]
+  F --> G["Waits for events (idle until a connection or data arrives)"]
+```
+
 *This diagram is conceptual. The exact system calls and notification mechanism differ across operating systems.*
 
 ---
@@ -667,6 +661,14 @@ The best execution design depends on the work:
 
 Imagine four backend worker processes:
 
+```mermaid
+flowchart TB
+  In["Incoming connections"] --> W1["Process 1 (own memory)"]
+  In --> W2["Process 2 (own memory)"]
+  In --> W3["Process 3 (own memory)"]
+  In --> W4["Process 4 (own memory)"]
+```
+
 Each process can run its own event loop or threads, depending on the runtime.
 
 - **Advantages:**
@@ -684,6 +686,16 @@ Each process can run its own event loop or threads, depending on the runtime.
 ### 10.2 Multithreaded architecture
 
 One process with four worker threads:
+
+```mermaid
+flowchart TB
+  subgraph Proc["One process"]
+    T1["Thread 1"] --> Heap["Shared heap and global data"]
+    T2["Thread 2"] --> Heap
+    T3["Thread 3"] --> Heap
+    T4["Thread 4"] --> Heap
+  end
+```
 
 - **Advantages:**
   - Threads can share data without copying it through a message channel.
@@ -887,21 +899,13 @@ When the lock becomes available, the waiting task can resume.
 
 ### 13.3 Normal mutex vs async mutex
 
-- **Waiting behavior:**
-  - *Blocking mutex:* Can block the OS thread
-  - *Async mutex:* Suspends the async task
-- **Typical use:**
-  - *Blocking mutex:* Synchronous multithreaded code
-  - *Async mutex:* Async task runtimes
-- **Runtime impact:**
-  - *Blocking mutex:* May occupy a worker thread while waiting
-  - *Async mutex:* Can let the runtime run other tasks
-- **Lock acquisition:**
-  - *Blocking mutex:* Usually synchronous
-  - *Async mutex:* Often awaited
-- **Main risk:**
-  - *Blocking mutex:* Thread blocking and contention
-  - *Async mutex:* Long lock hold times and task-level contention
+| Aspect | Blocking mutex | Async mutex |
+| --- | --- | --- |
+| Waiting behavior | Can block the OS thread | Suspends the async task |
+| Typical use | Synchronous multithreaded code | Async task runtimes |
+| Runtime impact | May occupy a worker thread while waiting | Can let the runtime run other tasks |
+| Lock acquisition | Usually synchronous | Often awaited |
+| Main risk | Thread blocking and contention | Long lock hold times and task-level contention |
 
 ### 13.4 A dangerous async-lock pattern
 
@@ -1092,7 +1096,9 @@ Depending on the API and platform, operations such as some filesystem work, sele
 
 Network socket I/O generally uses operating-system readiness/completion mechanisms rather than consuming one worker-pool thread per socket.
 
-The worker pool has a configurable size, and increasing it is not automatically beneficial. It can increase contention and resource usage.
+The worker pool has 4 threads by default. You can change this with the `UV_THREADPOOL_SIZE` environment variable (maximum 1024). Increasing it is not automatically beneficial, because it can increase contention and resource usage.
+
+Name resolution is a good example of the detail that matters here: `dns.lookup()` uses the worker pool, while the `dns.resolve*()` functions do network queries without it.
 
 ### 15.6 Worker threads
 
@@ -1117,14 +1123,16 @@ Use worker threads when you have CPU-heavy JavaScript work that should not block
 
 ### 15.7 Node.js mental model
 
-- **Normal JavaScript callback:** Main JS thread
-- **`await` on network request:** JS task suspends; runtime handles I/O
-- **Database query:** Usually executes on database server
-- **Many socket operations:** OS I/O mechanisms + event loop
-- **Certain filesystem operations:** May use libuv worker pool
-- **Selected crypto operations:** May use libuv worker pool
-- **CPU-heavy JavaScript:** Main JS thread unless moved to workers
-- **`worker_threads` code:** Separate worker thread / isolate
+| Work | Where it happens |
+| --- | --- |
+| Normal JavaScript callback | Main JS thread |
+| `await` on network request | JS task suspends; runtime handles I/O |
+| Database query | Usually executes on database server |
+| Many socket operations | OS I/O mechanisms + event loop |
+| Certain filesystem operations | May use libuv worker pool |
+| Selected crypto operations | May use libuv worker pool |
+| CPU-heavy JavaScript | Main JS thread unless moved to workers |
+| `worker_threads` code | Separate worker thread / isolate |
 
 > [!tip] Interview takeaway
 > Node.js is commonly single-threaded at the JavaScript event-loop level, not necessarily single-threaded as an entire process.
@@ -1145,7 +1153,7 @@ You can start one with:
 go doWork()
 ```
 
-The Go runtime schedules goroutines onto a smaller or comparable number of operating-system threads, depending on workload and configuration.
+The Go runtime multiplexes many goroutines onto a much smaller number of operating-system threads. The exact number of threads depends on the workload (for example, how many are blocked in system calls) and configuration.
 
 ### 16.2 Simplified Go scheduler model
 
@@ -1163,6 +1171,8 @@ flowchart LR
 ```
 
 *This is a simplified model. The Go scheduler includes local and global queues, work stealing, blocking behavior, and other mechanisms.*
+
+The number of Ps is set by `GOMAXPROCS`. It limits how many threads can execute Go code at the same time, not how many threads or goroutines can exist. By default it follows the number of logical CPUs available to the process (since Go 1.25, a container's cgroup CPU limit is also considered).
 
 ### 16.3 Why goroutines are useful
 
@@ -1202,24 +1212,14 @@ The mutex protects the shared counter.
 
 ### 16.5 Node.js vs Go
 
-- **Main concurrency model:**
-  - *Node.js:* Event loop and async I/O
-  - *Go:* Goroutines and runtime scheduler
-- **Ordinary application code:**
-  - *Node.js:* Usually one JS thread per isolate
-  - *Go:* Many goroutines
-- **CPU parallelism:**
-  - *Node.js:* Worker threads or multiple processes
-  - *Go:* Runtime schedules goroutines across OS threads
-- **Shared-memory synchronization:**
-  - *Node.js:* Relevant with workers/shared memory
-  - *Go:* Relevant across goroutines
-- **I/O handling:**
-  - *Node.js:* Event loop and OS facilities
-  - *Go:* Runtime network poller and goroutines
-- **Common strength:**
-  - *Node.js:* I/O-heavy applications and JavaScript ecosystem
-  - *Go:* Concurrent services with goroutines
+| Aspect | Node.js | Go |
+| --- | --- | --- |
+| Main concurrency model | Event loop and async I/O | Goroutines and runtime scheduler |
+| Ordinary application code | Usually one JS thread per isolate | Many goroutines |
+| CPU parallelism | Worker threads or multiple processes | Runtime schedules goroutines across OS threads |
+| Shared-memory synchronization | Relevant with workers/shared memory | Relevant across goroutines |
+| I/O handling | Event loop and OS facilities | Runtime network poller and goroutines |
+| Common strength | I/O-heavy applications and JavaScript ecosystem | Concurrent services with goroutines |
 
 Neither language is universally faster. Performance depends on workload, implementation, libraries, database behavior, and deployment.
 
@@ -1301,6 +1301,8 @@ Potential costs include:
 
 If the live dataset changes heavily while the child is writing, many pages may need private copies. This can cause substantial memory pressure.
 
+For this reason the Redis documentation recommends setting `vm.overcommit_memory=1` on Linux (so `fork()` is not refused for a large dataset) and disabling Transparent Huge Pages (which make each copy-on-write copy much bigger and increase latency).
+
 ### 17.6 Important correction to the lecture's simplified wording
 
 The child is not simply given a complete, independent physical copy of all memory at the instant of `fork()`. Parent and child initially share many physical pages through copy-on-write mappings.
@@ -1354,7 +1356,7 @@ These terms are related but not identical.
 - **Locks** generally protect logical database resources and transactional consistency.
 - **Latches** are short-term internal synchronization mechanisms that protect in-memory structures such as database pages while they are being accessed or modified.
 
-A hot index page can experience latch contention even when the issue is not simply a long-running transaction lock.
+A hot index page can experience latch contention even when the issue is not simply a long-running transaction lock. In SQL Server this typically shows up as `PAGELATCH_EX` waits (different from `PAGEIOLATCH_*`, which means waiting for a page to be read from disk).
 
 ### 18.4 Why more threads can make it worse
 
@@ -1393,6 +1395,7 @@ Depending on the workload and database design, investigate:
 - SQL Server wait statistics and latch-related waits.
 - Index design and fill behavior.
 - Whether a different key strategy is appropriate.
+- Whether the `OPTIMIZE_FOR_SEQUENTIAL_KEY` index option helps (SQL Server 2019 and later).
 - Whether the database is limited by CPU, storage, logging, or page contention.
 
 > [!warning] Caution
@@ -1424,7 +1427,7 @@ ps -p 1234 -o pid,ppid,stat,comm
 
 ### 19.3 TID
 
-**Thread ID.** On Linux, each kernel-scheduled thread has a thread ID (TID). The main thread's TID is often the same numeric value as its process ID, but worker threads have their own TIDs.
+**Thread ID.** On Linux, each kernel-scheduled thread has a thread ID (TID). The main thread's TID is the same number as the process ID (PID), while every other thread has its own TID and shares that PID.
 
 Terminology and APIs differ across operating systems.
 
@@ -1650,8 +1653,8 @@ Try to answer each question before reading its answer.
 **Q22. Does one process always mean one thread?**
 - **Answer:** No. A process can contain many threads.
 
-**Q23. Does one thread always mean one process?**
-- **Answer:** A thread belongs to a process. Every thread executes within a process.
+**Q23. Can a thread exist without a process?**
+- **Answer:** No. A thread belongs to a process, and every thread executes within a process. One process can own many threads.
 
 **Q24. Does Go create one OS thread for every goroutine?**
 - **Answer:** No. The Go runtime schedules many goroutines across OS threads.

@@ -65,7 +65,23 @@ Instead of plain text lines on separate sockets, HTTP/2 introduces **binary fram
 - **Odd vs. Even Stream IDs:**
   - **Odd IDs (`1, 3, 5, 7, ...`):** Streams initiated by the **client**.
   - **Even IDs (`2, 4, 6, ...`):** Streams initiated by the **server** (historically used by Server Push).
-- **Out-of-Order Completion at Layer 7:** A multithreaded server can process all incoming streams concurrently and reply to `Stream 7` before `Stream 3` finishes — because each frame carries its exact Stream ID, the browser reassembles every asset cleanly without mixing them up. *(Note: Layer 4 TCP underneath still imposes byte ordering, covered in §5.)*
+  - **ID `0`:** Reserved for messages about the whole connection. Stream IDs only increase and are never reused on the same connection.
+- **Out-of-Order Completion at Layer 7:** A concurrent server can process all incoming streams concurrently and reply to `Stream 7` before `Stream 3` finishes — because each frame carries its exact Stream ID, the browser reassembles every asset cleanly without mixing them up. *(Note: Layer 4 TCP underneath still imposes byte ordering, covered in §5.)*
+
+### The Frames Inside a Connection
+Every frame starts with a **9-byte header** (length, type, flags, Stream ID). The main frame types are:
+
+| Frame | Purpose |
+| :--- | :--- |
+| `HEADERS` | Request or response headers (compressed with HPACK) |
+| `DATA` | Body bytes |
+| `SETTINGS` | Connection configuration, such as `SETTINGS_MAX_CONCURRENT_STREAMS` |
+| `WINDOW_UPDATE` | Flow control (per stream and per connection) |
+| `RST_STREAM` | Cancel one stream without closing the connection |
+| `PING` | Liveness check and RTT measurement |
+| `GOAWAY` | Graceful shutdown of the connection |
+
+Method, path and status travel as **pseudo-headers** (`:method`, `:path`, `:scheme`, `:authority`, `:status`); `:authority` takes the place of `Host`.
 
 ---
 
@@ -75,6 +91,8 @@ Instead of plain text lines on separate sockets, HTTP/2 introduces **binary fram
 When the client requested `GET /index.html` (`stream 1`), the server tried to be clever and preemptively push `main.css` (`stream 2`), `main.js` (`stream 4`), and `img.jpg` (`stream 6`) before the browser even parsed HTML to ask for them.
 
 ### Why Server Push Failed and Was Removed
+(Chrome disabled it in version 106 in 2022, and Firefox removed it in 2024. The mechanism still exists in the HTTP/2 spec.)
+
 1. **Blind waste on cached assets:** The server had no reliable way to know whether the client **already cached** `main.css` or `main.js` — pushing them anyway wasted bandwidth and server CPU.
 2. **Configuration nightmare:** Deciding *which* assets to push per route quickly grew brittle and unmaintainable.
 3. **Broke the web's Request-Response contract:** Existing HTTP client libraries and APIs expect 1 request → 1 response, not sudden unsolicited multi-stream pushes — making general client support complex and fragile.
@@ -87,8 +105,8 @@ Instead of pushing full file bytes, the server immediately sends a lightweight *
 ## 4. Pros of HTTP/2
 
 - **Multiplexing Over One Connection:** Replaces up to 6 browser TCP connections with 1 warm TCP/TLS connection, eliminating extra handshake latency and sharing congestion windows.
-- **Safe Header & Body Compression (`HPACK`):** HTTP/1.1 had to disable header compression (such as Cloudflare disabling it) because the **CRIME** attack leaked cookies via compression size side channels. HTTP/2 introduced **`HPACK`** to compress repetitive headers safely alongside compressed bodies.
-- **Secure by Default (`TLS` + `ALPN`):** Due to **protocol ossification**, 1990s middleboxes and routers on port `80` expected plain ASCII HTTP/1.1 and dropped unfamiliar binary HTTP/2 frames. Requiring **TLS** prevented middlebox interference and forced encryption by default, while the TLS **`ALPN`** extension negotiates `h2` vs. `http/1.1` right inside the TLS handshake.
+- **Safe Header Compression (`HPACK`):** HTTP/1.1 has no header compression. SPDY compressed headers with zlib, and the **CRIME** attack leaked cookies through the compressed size (servers and CDNs such as Cloudflare had to turn that compression off). HTTP/2 introduced **`HPACK`** (static table, dynamic table and Huffman coding) to compress repetitive headers in a way that resists this. Bodies are still compressed separately with `gzip`/`br`.
+- **Secure by Default (`TLS` + `ALPN`):** Due to **protocol ossification**, 1990s middleboxes and routers on port `80` expected plain ASCII HTTP/1.1 and dropped unfamiliar binary HTTP/2 frames. Using **TLS** (which browsers require for HTTP/2, although the spec also allows cleartext `h2c`) prevented middlebox interference and forced encryption by default, while the TLS **`ALPN`** extension negotiates `h2` vs. `http/1.1` right inside the TLS handshake.
 
 ---
 
@@ -108,7 +126,7 @@ Client sends 10 independent HTTP/2 streams on 1 TCP connection:
           Backend application sees NOTHING until Stream 1's packet retransmits.
 ```
 
-Because TCP only sees an ordered sequence of opaque bytes (it knows nothing about HTTP/2 Stream IDs), **one single dropped packet in Stream 1 stalls all 9 other completely unrelated streams** until TCP retransmits it. *(This exact limitation motivated **HTTP/3 over QUIC/UDP**, which pushes stream awareness down to Layer 4.)*
+Because TCP only sees an ordered sequence of opaque bytes (it knows nothing about HTTP/2 Stream IDs), **one single dropped packet in Stream 1 stalls all 9 other completely unrelated streams** (everything sent after the lost bytes) until TCP retransmits it. *(This exact limitation motivated **HTTP/3 over QUIC/UDP**, which pushes stream awareness down to Layer 4.)*
 
 ### 5.2 Server Push Failure
 Server Push never gained reliable adoption and is deprecated/removed across major browsers (Chrome, etc.).
@@ -145,8 +163,8 @@ HTTP/2 is **not** automatically faster for every workload:
   Even though HTTP/2 streams are logically independent at Layer 7, they share a single Layer 4 TCP connection. If one TCP segment belonging to Stream 1 is lost, the kernel stalls delivery of **all other streams (2..N)** until the lost packet is retransmitted.
 - **Why was HTTP/2 Server Push deprecated, and what replaced it?**
   Servers couldn't tell if clients already cached pushed assets (wasting bandwidth), configuration became complex, and unsolicited responses broke standard request-response assumptions. **`103 Early Hints`** replaced it by letting the server hint resource URLs while the client decides what to fetch from cache vs. network.
-- **Why did HTTP/2 adopt `HPACK` and require TLS (`ALPN`)?**
-  **`HPACK`** enabled safe header compression without falling to the **CRIME** cookie-extraction attack that broke HTTP/1.1 header compression. **TLS** bypassed **protocol ossification** (legacy port `80` middleboxes dropping binary HTTP/2), while **`ALPN`** negotiated `h2` during the TLS handshake.
+- **Why did HTTP/2 adopt `HPACK`, and why do browsers require TLS (`ALPN`) for it?**
+  **`HPACK`** enabled safe header compression without falling to the **CRIME** cookie-extraction attack that broke SPDY's zlib header compression. **TLS** bypassed **protocol ossification** (legacy port `80` middleboxes dropping binary HTTP/2), while **`ALPN`** negotiated `h2` during the TLS handshake.
 - **When might HTTP/1.1 outperform or be preferred over HTTP/2 on a backend?**
   When connections handle single sequential requests (low concurrency, ultra-fast responses) where multiplexing offers no benefit — avoiding HTTP/2's higher **CPU overhead** from binary frame parsing and per-stream flow control.
 

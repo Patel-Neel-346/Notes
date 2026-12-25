@@ -68,9 +68,9 @@ An **IPv4 address** is **4 bytes (32 bits)** long, written as four decimal numbe
 
 ```text
 Example:  192.168.254.0 / 24
-          └──┬──┘ └─┬─┘   └─ CIDR prefix: first 24 bits = Network Portion
-             │      │
-       3 bytes      1 byte (remaining 8 bits = Host Portion)
+          └────┬────┘ │   └─ CIDR prefix: first 24 bits = Network Portion
+               │      └─ 1 byte (remaining 8 bits = Host Portion)
+               └─ 3 bytes (Network Portion)
 ```
 
 - **`/24` (CIDR notation):** The first **24 bits** (`192.168.254`) identify the **Network**. The remaining **8 bits** (`.0` to `.255`) identify individual **Hosts** inside that network.
@@ -178,7 +178,7 @@ As backend engineers, it's tempting to imagine an IP packet like a simple Matryo
 ### Why Header Overhead Matters (Nagle's Algorithm)
 - Every single IPv4 packet adds **at least 20 bytes** of IP header (plus **20 bytes** of TCP header = **40 bytes of overhead**).
 - Sending **1 byte** of user data (like a single keystroke in SSH) with 40 bytes of headers is a massive waste of bandwidth and router CPU!
-- That is why TCP uses optimizations like **Nagle's Algorithm** and **Delayed Acknowledgments** to batch small writes together before wrapping them in IP packets.
+- That is why TCP uses optimizations like **Nagle's Algorithm** (batches small writes together before wrapping them in IP packets) and **Delayed Acknowledgments** (sends fewer tiny ACK-only packets). Note that using both together can add latency, because each side waits for the other.
 
 ### Section-by-Section Breakdown of the IPv4 Packet
 
@@ -212,7 +212,7 @@ Used when a large IP packet must be split (**fragmented**) to fit across a small
 - **Destination IP Address (`32 bits` / 4 bytes):** The IPv4 address of the final target machine. Every router reads this field to decide the next hop.
 
 #### Section 6 (`Octet 20–56`, Bits `160–448+`) — Options (`if IHL > 5`, `0–40 bytes`)
-- **Options (`0–40 bytes`):** Optional extra header fields for extensions (such as timestamps or source routing) when `IHL > 5`. Since max `IHL = 15` (60 bytes), Options can add up to `40 bytes` (`Octet 20` through `Octet 56`). Many modern internet routers drop packets containing IP Options for security reasons.
+- **Options (`0–40 bytes`):** Optional extra header fields for extensions (such as timestamps or source routing) when `IHL > 5`. Since max `IHL = 15` (60 bytes), Options can add up to `40 bytes` (`Octet 20` through `Octet 59`; the last row starts at offset `56`). Many modern internet routers drop packets containing IP Options for security reasons.
 
 #### Section 7 — Data (Payload, up to ~64 KB)
 - **Data:** Everything carried *inside* the IP packet! At Layer 3, routers treat this entire block as opaque bytes — inside it sits your **TCP segment** (with `SPORT`/`DPORT`), **UDP datagram**, **ICMP message**, **TLS encrypted stream**, **HTTP request**, or **PostgreSQL query**.
@@ -223,8 +223,14 @@ Why waste 8 bits telling the router whether the Data is TCP (`6`), UDP (`17`), o
 
 ### How ECN (Explicit Congestion Notification) Saves Performance
 When too many packets arrive at a router, its memory buffer fills up:
-- **Old behavior (Tail Drop):** The router silently drops incoming packets. The sender waits for a long TCP timeout, realizes the packet was lost, and slows down.
-- **With ECN (2 bits in IP header):** When the router sees its buffer is *about* to fill up, instead of dropping the packet, it sets the **ECN bit to `1`** and forwards it! The receiver sees the congestion flag, notifies the sender in the TCP ACK, and the sender slows down **with zero packet loss and zero timeout stalls**.
+- **Old behavior (Tail Drop):** The router silently drops incoming packets. The sender only finds out indirectly (duplicate ACKs, or in the worst case a retransmission timeout), retransmits, and slows down.
+- **With ECN (2 bits in IP header):** An ECN-capable sender marks its packets `10` or `01` (**ECT**, ECN-Capable Transport). When the router sees its buffer is *about* to fill up, instead of dropping the packet, it changes those bits to **`11` (CE, Congestion Experienced)** and forwards it! The receiver sees the CE mark, notifies the sender with the **`ECE` flag** in its TCP ACK, and the sender slows down (and replies with `CWR`, Congestion Window Reduced) **without needing a packet loss to learn about congestion** ([RFC 3168](https://www.rfc-editor.org/rfc/rfc3168)).
+
+| ECN bits | Name | Meaning |
+| :---: | :--- | :--- |
+| `00` | Not-ECT | Sender does not support ECN (router can only drop) |
+| `01` / `10` | ECT(1) / ECT(0) | Sender and receiver support ECN |
+| `11` | CE | A router on the path experienced congestion |
 
 ---
 
@@ -241,7 +247,8 @@ Why? Because **Layer 2 (Ethernet)** has a **Maximum Transmission Unit (MTU)** of
 There are **two options**:
 
 1. **Option 1 — Fragment the Packet (`DF = 0`):**
-   - The router splits the 2,000-byte IP packet into two smaller frames (e.g., 1,500 bytes + 500 bytes), tagging both with the same **Identification** and **Fragment Offset**.
+   - The router splits the 2,000-byte IP packet into two smaller IP packets (fragments). Every fragment needs its **own 20-byte IP header**, so the 1,980 bytes of data become: fragment 1 = `20 + 1480 = 1500` bytes (`Offset = 0`, `MF = 1`) and fragment 2 = `20 + 500 = 520` bytes (`Offset = 185`, because `1480 / 8 = 185`; `MF = 0`).
+   - Both carry the same **Identification**, but each has a different **Fragment Offset**.
    - **Why Fragmentation Is Frowned Upon:**
      - Fragments can arrive **out of order**; the destination host wastes CPU/RAM buffering and reassembling them.
      - If **just 1 fragment is lost**, the **entire** original packet must be retransmitted.
@@ -282,7 +289,7 @@ Sender (TTL=3) ──▶ Router 1 (TTL=2) ──▶ Router 2 (TTL=1) ──▶ R
 Can someone fake the `Source IP` field in an IP packet to pretend to be someone else?
 - **Technically:** Yes, raw sockets let you write any 32-bit IP into the `Source IP` field.
 - **In Practice (Why It Usually Fails):**
-  1. Your **ISP's first router** knows the IP range assigned to your connection. Most ISPs enforce **egress filtering (uRPF)** and drop any packet leaving your network whose `Source IP` doesn't belong to you.
+  1. Your **ISP's first router** knows the IP range assigned to your connection. Many ISPs enforce **ingress filtering** ([BCP 38 / RFC 2827](https://www.rfc-editor.org/rfc/rfc2827), often implemented with **uRPF**) and drop any packet coming from your network whose `Source IP` doesn't belong to you.
   2. Even if it gets through, the server sends its reply back to the **fake `Source IP`**, so the spoofer **never receives the response** (though it can still be used in one-way DDoS amplification attacks if an ISP doesn't filter).
 
 ---
@@ -308,7 +315,7 @@ Can someone fake the `Source IP` field in an IP packet to pretend to be someone 
 ### A. How `ping` Works
 When you run `ping google.com`:
 1. `ping` first uses **DNS** to resolve `google.com` → an IP address (e.g., `142.250.x.x`), because `ping` only speaks IP.
-2. Your OS sends an **ICMP Echo Request** inside an IP packet (`TTL = 64`, `64 bytes` payload).
+2. Your OS sends an **ICMP Echo Request** inside an IP packet. On Linux the default is `TTL = 64` and 56 bytes of data + 8 bytes of ICMP header = `64 bytes` (Windows sends 32 bytes of data).
 3. If the destination host allows ICMP, it flips Source/Destination IPs, resets TTL, and sends back an **ICMP Echo Reply**.
 4. `ping` prints the **RTT (Round-Trip Time)** in milliseconds (e.g., `6 ms` over Wi-Fi to your local router vs. `12 ms` to Google).
 
@@ -316,6 +323,8 @@ When you run `ping google.com`:
 `traceroute` answers: *"What is every single router hop my packet passes through to reach Google?"*
 
 It cleverly exploits **TTL expiration + ICMP Time Exceeded**:
+
+The probe type depends on the tool: Linux/macOS `traceroute` sends **UDP** datagrams to unlikely high ports by default (the target answers with **ICMP Port Unreachable**), while Windows `tracert` sends **ICMP Echo Requests** (the target answers with **Echo Reply**).
 
 ```mermaid
 sequenceDiagram
@@ -349,7 +358,9 @@ sequenceDiagram
 > 2. Your app sends a **1,500-byte** HTTP/TLS packet with `DF = 1` (Don't Fragment).
 > 3. A router/tunnel along the path has a smaller MTU (e.g., `1400` bytes). It drops the packet and tries to send back **ICMP Fragmentation Needed**.
 > 4. The firewall **blocks that ICMP message**!
-> 5. Your client never finds out the packet was too big, keeps retransmitting the exact same 1,500-byte packet, and the connection **hangs indefinitely**!
+> 5. Your client never finds out the packet was too big, keeps retransmitting the exact same 1,500-byte packet, and the connection **hangs** until it finally times out!
+>
+> **Common fixes:** allow ICMP `Type 3 Code 4` (and ICMPv6 `Type 2`, *Packet Too Big*) through the firewall, use **MSS clamping** on tunnels/VPN gateways, or enable **Packetization Layer PMTUD** ([RFC 4821](https://www.rfc-editor.org/rfc/rfc4821)), which probes packet sizes without relying on ICMP.
 
 ---
 
@@ -373,7 +384,7 @@ IPv6 expands addresses from 32 bits to **128 bits** and cleans up the header int
 | **Header Checksum** | *Removed* | Layer 2 (FCS) and Layer 4 (TCP/UDP) already verify integrity |
 | **TTL** | **Hop Limit** | Same behavior (decremented at each hop, drops at 0) |
 | **Protocol** | **Next Header** | Points to TCP/UDP/ICMPv6 or chained extension headers |
-| **Router Fragmentation** | *Removed* | Routers never fragment IPv6; senders must use PMTUD |
+| **Router Fragmentation** | *Removed* | Routers never fragment IPv6; only the sender may fragment (using a Fragment extension header), so senders rely on PMTUD. Every IPv6 link must support an MTU of at least `1280` bytes |
 
 ---
 

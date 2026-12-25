@@ -77,7 +77,7 @@ This differs fundamentally from TCP:
 In live streaming or video calls, dropping a few video frames results in a brief visual glitch — waiting seconds to retransmit and reorder an old packet would stall playback and ruin the live experience. Clients can interpolate or skip missing frames instead.
 
 ### 3.2 VPNs & Avoiding "TCP Meltdown"
-VPNs (such as OpenVPN over UDP or WireGuard) wrap your device's encrypted IP packets inside an outer packet sent to the VPN server (**IP-in-IP encapsulation**):
+VPNs (such as OpenVPN over UDP or WireGuard) wrap your device's encrypted IP packets inside an outer packet sent to the VPN server (**tunneling / encapsulation**, here IP-inside-UDP-inside-IP):
 
 ```text
 Original IP Packet (destined to example.com)
@@ -89,12 +89,12 @@ Original IP Packet (destined to example.com)
 **Why VPNs avoid TCP for the tunnel:** Most traffic *inside* the VPN is already TCP. If the VPN tunnel *also* uses TCP, packet loss triggers **TCP Meltdown** — both the inner TCP connection and the outer TCP tunnel run independent timers, retransmitting retransmissions and exponentially backing off against each other. Using UDP (or raw IP) avoids nested retransmission loops.
 
 ### 3.3 DNS (Domain Name System — Port `53`)
-Users type hostnames (`google.com`), not IP addresses, yet IP packets can only be routed to IP addresses. DNS translates hostnames to IPs using fast, single-round-trip UDP datagrams on **port `53`**.
+Users type hostnames (`google.com`), not IP addresses, yet IP packets can only be routed to IP addresses. DNS translates hostnames to IPs using fast, single-round-trip UDP datagrams on **port `53`**. (DNS also uses **TCP** port `53`, for example when a response is too large for UDP and is marked *truncated*, and for zone transfers.)
 
 - **Security note (Mapping Poisoning):** Whenever a protocol relies on a lookup mapping over unauthenticated packets, poisoning is a risk. Intercepting or spoofing a UDP DNS response allows **DNS Poisoning** — tricking a client into resolving `google.com` to an attacker's IP (conceptually similar to **ARP Poisoning** for IP → MAC mappings on a LAN).
 
 ### 3.4 WebRTC (Real-Time Browser Communication)
-Browsers do not expose raw UDP sockets to JavaScript for security reasons — standard browser networking uses HTTP or WebSockets (which sit on top of TCP). **WebRTC** is the standard browser protocol that lets two peers exchange real-time audio, video, and data directly over **UDP**.
+Browsers do not expose raw UDP sockets to JavaScript for security reasons — standard browser networking uses HTTP (over TCP, or over QUIC/UDP for HTTP/3) and WebSockets (usually over TCP). **WebRTC** is the standard browser technology that lets two peers exchange real-time audio, video, and data directly over **UDP** (when a firewall blocks UDP, it can fall back to relaying over TCP through a TURN server).
 
 ### 3.5 Multiplayer Gaming & Custom Protocols
 Fast-paced multiplayer games prefer sending frequent position/state snapshots over UDP rather than stalling on stale TCP retransmissions. Modern **HTTP/3 (QUIC)** likewise runs over UDP to eliminate TCP head-of-line blocking while adding TLS 1.3 and per-stream reliability in user/application space.
@@ -130,6 +130,9 @@ flowchart LR
 
 ### Why Is the Source Port Mandatory?
 The server already sees the sender's **Source IP** in the Layer 3 IP header, so why does UDP include a **Source Port**? Because without it, the destination server would know *which machine* sent the request, but not *which application process* on that machine should receive the reply.
+
+> [!note] Strictly speaking
+> [RFC 768](https://www.rfc-editor.org/rfc/rfc768) makes the source port **optional** (it can be `0` when no reply is expected). It is mandatory only in practice, whenever the sender wants an answer back.
 
 ### Example Request & Reply (4-Tuple)
 Every UDP exchange is routed using a **4-tuple**: `(Source IP, Source Port, Destination IP, Destination Port)`.
@@ -169,7 +172,7 @@ A UDP datagram slides directly into the **Data** section of an IP packet:
 
 - **Source Port (`16 bits` / `0–65,535`):** Identifies the sending process on the source host (typically an ephemeral port assigned by the OS).
 - **Destination Port (`16 bits` / `0–65,535`):** Identifies the target process on the receiving host (e.g., `53` for DNS).
-- **Length (`16 bits`):** Total length in bytes of the **UDP header (8 bytes) + payload**. Minimum value is `8`. Maximum theoretical value is `65,535` bytes, though practically payloads are sized to fit under the link MTU (~`1,472` bytes on standard 1,500-byte Ethernet after subtracting 20B IPv4 + 8B UDP headers) to avoid IP fragmentation.
+- **Length (`16 bits`):** Total length in bytes of the **UDP header (8 bytes) + payload**. Minimum value is `8`. Maximum theoretical value is `65,535` bytes (so at most `65,507` bytes of payload over IPv4, after subtracting the 20B IP header and 8B UDP header), though practically payloads are sized to fit under the link MTU (~`1,472` bytes on standard 1,500-byte Ethernet after subtracting 20B IPv4 + 8B UDP headers) to avoid IP fragmentation.
 - **Checksum (`16 bits`):** Error-detection value computed over the UDP header, data, and an IP pseudo-header to catch bits flipped by electrical noise or attenuation on the wire. Optional in IPv4, mandatory in IPv6.
 
 ### The `65,535` Ephemeral Port Math
@@ -179,6 +182,8 @@ Because ports are 16-bit numbers, there are at most **65,536** (`0–65,535`) po
 - `Destination Port` (e.g., `53`)
 
 Then at most **~65,535** concurrent processes/sockets on that client can use distinct source ports to talk to that exact destination `IP:Port` simultaneously before local ephemeral ports are exhausted.
+
+In practice the limit is lower, because the OS picks ephemeral ports from a smaller range (on Linux the default is `32768–60999`, about 28,000 ports; see `sysctl net.ipv4.ip_local_port_range`).
 
 ---
 
@@ -210,7 +215,7 @@ Seeing both a high-level runtime and low-level C reveals everything the OS and l
 
 ### 7.1 High-Level: Node.js (`node:dgram`)
 
-Node.js includes the built-in `dgram` module, which hides buffer allocation, socket file descriptors, and the receive loop behind an event emitter:
+Node.js includes the built-in `dgram` module, which hides buffer allocation, socket file descriptors, and the receive loop behind an event emitter (save it as `server.mjs`, or set `"type": "module"` in `package.json`, so that `import` works):
 
 ```javascript
 import dgram from "node:dgram";
@@ -282,7 +287,8 @@ int main(void) {
 ### 7.3 Testing Both Servers with `netcat`
 
 ```bash
-# Test Node.js UDP server (port 5500)
+# Run the Node.js UDP server, then test it from another terminal (port 5500)
+node server.mjs
 nc -u 127.0.0.1 5500
 
 # Compile & run the C UDP server, then test on port 5501

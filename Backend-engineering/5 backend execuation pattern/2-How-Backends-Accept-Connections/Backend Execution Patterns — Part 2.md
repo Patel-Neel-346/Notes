@@ -31,38 +31,38 @@ related:
 
 **Purpose:** Explain the complete journey of a TCP connection: from the network interface card (NIC), through Linux kernel networking, TCP handshake queues, `accept()`, file descriptors, and finally into a backend application. Covers blocking vs non-blocking I/O, `select`/`poll`/`epoll`, **`io_uring` asynchronous accept (including empty accept-queue handling and multishot)**, NAT, `conntrack`, SYN floods, SYN cookies, Cloudflare's mitigation layers, backlog tuning, performance, and troubleshooting.
 
-- **Creator:** Study notes based on the supplied backend lecture, expanded with Linux kernel I/O & runtime internals (integrated with [[1.Async-Sync-Execution|Async & Sync Execution]] and [[Backend Execution Patterns — Part 1|Part 1]]).
-- **Accuracy note:** The lecture uses some helpful simplifications. This document keeps the mental model while correcting important kernel details. In particular, `listen(backlog)` on modern Linux controls the **completed-connection accept queue**; the incomplete SYN request queue has a separate limit. A file descriptor is a process-local integer handle to a kernel object, not the connection itself, and `accept()` does **not** copy the TCP connection into application memory.
+- **Source:** Study notes based on the supplied backend lecture, expanded with Linux kernel I/O & runtime internals (integrated with [[1.Async-Sync-Execution|Async & Sync Execution]] and [[Backend Execution Patterns — Part 1|Part 1]]).
+- **Accuracy note:** The lecture uses some helpful simplifications. This document keeps the mental model while correcting important kernel details. In particular, `listen(backlog)` on modern Linux sets the size of the **completed-connection accept queue** (and, in current kernels, also bounds the incomplete SYN request queue, see section 6.4). A file descriptor is a process-local integer handle to a kernel object, not the connection itself, and `accept()` does **not** copy the TCP connection into application memory.
 
 ---
 
 ## 📑 Contents
 
-1. [Big picture: what happens when a client connects?](#1-big-picture-what-happens-when-a-client-connects)
-2. [Network fundamentals: IP, ports, interfaces, and TCP](#2-network-fundamentals-ip-ports-interfaces-and-tcp)
-3. [Listening safely: bind(), listen(), and 0.0.0.0](#3-listening-safely-bind-listen-and-0000)
-4. [The NIC and the Linux packet-receive path](#4-the-nic-and-the-linux-packet-receive-path)
-5. [TCP three-way handshake](#5-tcp-three-way-handshake)
-6. [Kernel socket structures and the two listening queues](#6-kernel-socket-structures-and-the-two-listening-queues)
-7. [accept(): moving from a pending connection to an application FD](#7-accept-moving-from-a-pending-connection-to-an-application-fd)
-8. [File descriptors, sockets, and connections](#8-file-descriptors-sockets-and-connections)
-9. [Blocking, non-blocking, readiness (select/poll/epoll), and connection I/O models](#9-blocking-non-blocking-readiness-selectpollepoll-and-connection-io-models)
-10. [io_uring and asynchronous accept (empty accept queue to multishot)](#10-io_uring-and-asynchronous-accept-empty-accept-queue-to-multishot)
-11. [Backlog, queue overflow, and overload symptoms](#11-backlog-queue-overflow-and-overload-symptoms)
-12. [SYN flooding and half-open connections](#12-syn-flooding-and-half-open-connections)
-13. [SYN cookies: how they work and their limitations](#13-syn-cookies-how-they-work-and-their-limitations)
-14. [Cloudflare's SYN-flood experience and mitigation](#14-cloudflares-syn-flood-experience-and-mitigation)
-15. [NAT, conntrack, firewalls, and load balancers](#15-nat-conntrack-firewalls-and-load-balancers)
-16. [Reverse proxies and why they protect origins](#16-reverse-proxies-and-why-they-protect-origins)
-17. [CPU, RSS, NAPI, DMA, and networking performance](#17-cpu-rss-napi-dma-and-networking-performance)
-18. [Diagnosing a browser that keeps loading](#18-diagnosing-a-browser-that-keeps-loading)
-19. [Practical Linux commands and what their output means](#19-practical-linux-commands-and-what-their-output-means)
-20. [Common misconceptions corrected](#20-common-misconceptions-corrected)
-21. [End-to-end diagrams and lifecycle recap](#21-end-to-end-diagrams-and-lifecycle-recap)
-22. [Glossary](#22-glossary)
-23. [Knowledge-check questions](#23-knowledge-check-questions)
-24. [References and further reading](#24-references-and-further-reading)
-- [How to study these notes](#how-to-study-these-notes)
+1. [[#1. Big picture: what happens when a client connects?|Big picture: what happens when a client connects?]]
+2. [[#2. Network fundamentals: IP, ports, interfaces, and TCP|Network fundamentals: IP, ports, interfaces, and TCP]]
+3. [[#3. Listening safely: `bind()`, `listen()`, and `0.0.0.0`|Listening safely: bind(), listen(), and 0.0.0.0]]
+4. [[#4. The NIC and the Linux packet-receive path|The NIC and the Linux packet-receive path]]
+5. [[#5. TCP three-way handshake|TCP three-way handshake]]
+6. [[#6. Kernel socket structures and the two listening queues|Kernel socket structures and the two listening queues]]
+7. [[#7. `accept()`: moving from a pending connection to an application FD|accept(): moving from a pending connection to an application FD]]
+8. [[#8. File descriptors, sockets, and connections|File descriptors, sockets, and connections]]
+9. [[#9. Blocking, non-blocking, readiness (`select`/`poll`/`epoll`), and connection I/O models|Blocking, non-blocking, readiness (select/poll/epoll), and connection I/O models]]
+10. [[#10. `io_uring` and asynchronous accept (empty accept queue to multishot)|io_uring and asynchronous accept (empty accept queue to multishot)]]
+11. [[#11. Backlog, queue overflow, and overload symptoms|Backlog, queue overflow, and overload symptoms]]
+12. [[#12. SYN flooding and half-open connections|SYN flooding and half-open connections]]
+13. [[#13. SYN cookies: how they work and their limitations|SYN cookies: how they work and their limitations]]
+14. [[#14. Cloudflare's SYN-flood experience and mitigation|Cloudflare's SYN-flood experience and mitigation]]
+15. [[#15. NAT, `conntrack`, firewalls, and load balancers|NAT, conntrack, firewalls, and load balancers]]
+16. [[#16. Reverse proxies and why they protect origins|Reverse proxies and why they protect origins]]
+17. [[#17. CPU, RSS, NAPI, DMA, and networking performance|CPU, RSS, NAPI, DMA, and networking performance]]
+18. [[#18. Diagnosing a browser that keeps loading|Diagnosing a browser that keeps loading]]
+19. [[#19. Practical Linux commands and what their output means|Practical Linux commands and what their output means]]
+20. [[#20. Common misconceptions corrected|Common misconceptions corrected]]
+21. [[#21. End-to-end diagrams and lifecycle recap|End-to-end diagrams and lifecycle recap]]
+22. [[#22. Glossary|Glossary]]
+23. [[#23. Knowledge-check questions|Knowledge-check questions]]
+24. [[#24. References and further reading|References and further reading]]
+- [[#How to study these notes|How to study these notes]]
 
 ---
 
@@ -323,7 +323,7 @@ The CPU still performs setup, bookkeeping, packet processing, and application wo
 
 A NIC can notify the CPU with interrupts when packets arrive. Handling every packet with a separate interrupt can become expensive at high packet rates.
 
-Linux uses **NAPI** (the name no longer expands to a phrase) to combine interrupt notification with polling/batched packet processing:
+Linux uses **NAPI** (originally "New API"; today the name is just a name) to combine interrupt notification with polling/batched packet processing:
 
 1. An interrupt signals that work has arrived.
 2. The driver schedules NAPI processing.
@@ -344,7 +344,7 @@ Why this matters:
 
 ### 4.5 Offloads and smart NICs
 
-NICs may support offloads such as checksum calculation, segmentation (`TSO`/`GSO`), or receive coalescing (`GRO`/`LRO`). Some advanced devices can perform additional programmable packet processing.
+NICs may support offloads such as checksum calculation, segmentation (`TSO`), or receive coalescing (`LRO`). The kernel has software counterparts of the last two, `GSO` (segmentation) and `GRO` (coalescing). Some advanced devices can perform additional programmable packet processing.
 
 The lecture mentions **smart NICs** and moving work closer to the network card. This is a real design direction, but exact capabilities depend on the NIC, driver, firmware, kernel, and deployment.
 
@@ -442,13 +442,21 @@ flowchart TD
 
 On modern Linux, the `backlog` argument to `listen()` controls the **maximum length of the queue of fully established sockets waiting to be accepted**.
 
-The incomplete SYN request queue has a separate control, commonly:
+The incomplete SYN request queue has its own setting:
 
 ```bash
 sysctl net.ipv4.tcp_max_syn_backlog
 ```
 
-The accept backlog is capped by:
+However, do not think of the two queues as fully independent. The `listen(2)` man page and the kernel documentation describe `tcp_max_syn_backlog` as the limit for incomplete requests, but the current kernel code (`tcp_conn_request()`, checked in Linux 6.12) does this when a `SYN` arrives:
+
+- If the number of pending requests for this listener has reached the listen backlog (after the `somaxconn` cap), the request queue counts as **full**: the kernel uses a SYN cookie, or drops the `SYN` if cookies are disabled.
+- If the **accept queue** is already full, the `SYN` is dropped.
+- `tcp_max_syn_backlog` is applied mainly when SYN cookies are disabled: the last quarter of it is kept for clients the kernel already knows to be real.
+
+So raising `tcp_max_syn_backlog` alone does not make the SYN queue bigger if the listen backlog or `somaxconn` is small.
+
+The backlog is capped by:
 
 ```bash
 sysctl net.core.somaxconn
@@ -509,7 +517,7 @@ The connected socket's TCP state and buffers remain **kernel-managed**. The kern
 When the backend tries to accept a client and **no established connection is sitting in the accept queue yet**, what happens next completely depends on the I/O model your backend uses:
 
 1. **Blocking listening socket (`accept()`):**
-   - `accept()` puts the calling thread into kernel sleep (`TASK_INTERRUPTIBLE`) waiting on the listening socket's wait queue (`sk_wq`).
+   - `accept()` puts the calling thread into an interruptible kernel sleep (`TASK_INTERRUPTIBLE`) on the listening socket's wait queue (`sk_wq`).
    - The thread is **not** burning CPU cycles in a loop while asleep.
    - The instant a remote client completes the 3-way handshake and enters the accept queue, the kernel wakes the sleeping thread and `accept()` returns the new `client_fd`.
    - *Limitation:* That thread is stuck waiting only for new connections on `listen_fd` and cannot serve existing clients while asleep unless you dedicate separate threads.
@@ -523,8 +531,8 @@ When the backend tries to accept a client and **no established connection is sit
 3. **Asynchronous completion with `io_uring` (`IORING_OP_ACCEPT`):**
    - Instead of calling `accept()` synchronously or waiting for `EPOLLIN` readiness and *then* calling `accept()`, the application writes an `IORING_OP_ACCEPT` request (SQE) into the shared **Submission Queue** and notifies the kernel (`io_uring_enter()` or `SQPOLL`).
    - **If the accept queue is non-empty:** The kernel pops the socket immediately and places a CQE (`res = client_fd`) onto the **Completion Queue**.
-   - **If the accept queue is empty:** Your backend thread **neither blocks inside `accept()` nor receives `EAGAIN` to retry manually**. Instead, the kernel **arms an internal poll listener (`io_poll_add`) on `listen_fd`'s wait queue (`sk_wq`)** and returns your thread immediately to do other work! Later, when a new client's final `ACK` promotes a socket into the accept queue, the kernel wake callback executes, pops the connection, installs `client_fd` into your FD table, and posts the CQE (`res = client_fd`) straight to the Completion Queue!
-   - *(Full breakdown & multishot flow in [Section 10](#10-io_uring-and-asynchronous-accept-empty-accept-queue-to-multishot)).*
+   - **If the accept queue is empty:** Your backend thread **neither blocks inside `accept()` nor receives `EAGAIN` to retry manually**. Instead, the kernel **arms an internal poll handler on `listen_fd`'s wait queue (`sk_wq`)** and returns your thread immediately to do other work! Later, when a new client's final `ACK` promotes a socket into the accept queue, the wake callback schedules the accept to be retried (as task work of the submitting thread), which installs `client_fd` into your FD table and posts the CQE (`res = client_fd`) to the Completion Queue.
+   - *(Full breakdown & multishot flow in [[#10. `io_uring` and asynchronous accept (empty accept queue to multishot)|Section 10]]).*
 
 ### 7.4 C example
 
@@ -574,7 +582,7 @@ Examples include:
 - Devices
 - Event descriptors such as `eventfd` and `epoll` instances
 
-The descriptor is an entry in a process's descriptor table. It refers through kernel structures (`Open File Table` / `Open File Description`) to an open socket object or inode.
+The descriptor is an entry in a process's descriptor table. It points to a kernel **open file description** (an entry in the system-wide open file table), which in turn refers to the socket object or inode.
 
 ### 8.2 A file descriptor is not the resource itself
 
@@ -700,12 +708,12 @@ flowchart LR
 A readable listening socket means **one or more** connection requests may be ready to accept. The server should normally call `accept()`/`accept4()` in a loop until it reaches `EAGAIN` when using a non-blocking listener.
 
 > [!important] `EPOLLIN` ≠ Complete Application Message
-> `EPOLLIN` only guarantees that a `read()` won't block (at least some bytes or EOF arrived in the kernel buffer). It does **not** mean a full HTTP request or database payload has arrived; your parser must handle partial frames across multiple `epoll_wait()` cycles.
+> `EPOLLIN` only says that a `read()` is not expected to block (some bytes, EOF, or an error are available). Spurious wake-ups are possible, so still use non-blocking sockets and handle `EAGAIN`. It does **not** mean a full HTTP request or database payload has arrived; your parser must handle partial frames across multiple `epoll_wait()` cycles.
 
 ### 9.6 Level-triggered vs Edge-triggered `epoll`
 
 - **Level-triggered (LT, default):** Readiness remains reported on subsequent `epoll_wait()` calls for as long as the accept queue has pending connections or the receive buffer still has unread bytes. Safer and easier to use.
-- **Edge-triggered (`EPOLLET`):** Notification occurs only once when state transitions (e.g., empty → non-empty). The application **must** drain all pending connections (`accept()`) or bytes (`read()`) until `EAGAIN`; otherwise, leftover items in the queue won't re-trigger `epoll_wait()` and the socket will stall.
+- **Edge-triggered (`EPOLLET`):** Notification is given when something changes (e.g., new data or a new connection arrives), not for as long as data remains. The application **must** drain all pending connections (`accept()`) or bytes (`read()`) until `EAGAIN`; otherwise, leftover items in the queue won't re-trigger `epoll_wait()` and the socket will stall.
 
 ### 9.7 The C10K problem
 
@@ -744,7 +752,7 @@ The lecture notes that `accept()` can block when the accept queue is empty and c
 
 ### 10.1 What is `io_uring`?
 
-Introduced in Linux 5.1 (2019), **`io_uring`** is a Linux asynchronous I/O interface built around **two lockless ring buffers** shared directly in memory between user space and the kernel:
+Introduced in Linux 5.1 (2019; `IORING_OP_ACCEPT` came in 5.5 and `IORING_OP_READ`/`RECV` in 5.6), **`io_uring`** is a Linux asynchronous I/O interface built around **two lockless ring buffers** shared directly in memory between user space and the kernel:
 
 1. **Submission Queue (SQ):** Contains **Submission Queue Entries (SQEs)** — 64 bytes each, specifying opcode (e.g., `IORING_OP_ACCEPT`, `IORING_OP_READ`, `IORING_OP_WRITE`, `IORING_OP_TIMEOUT`), file descriptor, buffer/flags, and a 64-bit **`user_data`** tag so your app can match completions in $O(1)$ time.
 2. **Completion Queue (CQ):** Contains **Completion Queue Entries (CQEs)** — 16 bytes each, returning **`user_data`**, **`res`** (the accepted `client_fd`, bytes transferred, or negative `-errno`), and **`flags`** (e.g., `IORING_CQE_F_MORE`).
@@ -759,7 +767,7 @@ flowchart LR
   subgraph Kernel["Linux Kernel"]
     CTX["io_uring Context / Syscall or SQPOLL"]
     WQ["Listening Socket Accept Queue & Wait Queue (sk_wq)"]
-    WQE["io_wqe Worker Pool (for blocking ops)"]
+    WQE["io-wq Worker Threads (for blocking ops)"]
   end
 
   APP -->|"writes SQE, updates tail"| SQ
@@ -773,9 +781,9 @@ flowchart LR
 
 #### Three `io_uring` execution modes
 
-- **Interrupt-driven (default):** User space batches 1 or more SQEs and calls `io_uring_enter()`; the kernel runs non-blocking fast paths immediately or arms async callbacks, reporting completions to the CQ via interrupts.
+- **Interrupt-driven (default):** User space batches 1 or more SQEs and calls `io_uring_enter()`; the kernel runs non-blocking fast paths immediately or arms async callbacks. Devices and sockets signal that they are ready through the normal interrupt-driven paths, and the kernel then posts the CQEs.
 - **`IOPOLL` (`IORING_SETUP_IOPOLL`):** Busy-polling completion mode for supported NVMe storage with `O_DIRECT` (bypasses hardware interrupt overhead for ultra-low-latency storage).
-- **`SQPOLL` (`IORING_SETUP_SQPOLL`):** A dedicated kernel thread (`io_uring-sq`) continuously polls the Submission Queue — meaning user space can submit new I/O operations **without even executing a syscall**!
+- **`SQPOLL` (`IORING_SETUP_SQPOLL`):** A dedicated kernel thread (named `iou-sqp-<pid>`) polls the Submission Queue — meaning user space can submit new I/O operations **without executing a syscall**. After being idle for `sq_thread_idle` the thread sleeps, and the application must wake it with `io_uring_enter()`.
 
 ### 10.2 Deep dive: What happens when `accept` runs on an EMPTY accept queue in `io_uring`?
 
@@ -787,11 +795,11 @@ Compare what happens the moment the backend wants to accept a connection when **
   1. Your backend writes an `IORING_OP_ACCEPT` SQE targeting `listen_fd` into the SQ ring and calls `io_uring_enter()` (or relies on `SQPOLL`).
   2. Inside the kernel, `io_accept()` inspects `listen_fd`'s accept queue:
      - **Fast path (Accept queue is NOT empty):** The kernel pops the established socket immediately, allocates `client_fd` in your process FD table, and posts a CQE right into the CQ ring with `res = client_fd` — zero extra wait!
-     - **Async path (Accept queue IS empty):** Rather than failing with `-EAGAIN` to userspace or parking your thread inside `accept()`, the kernel **arms an internal poll watcher (`io_poll_add`) directly onto `listen_fd`'s wait queue (`sk_wq`)** and **returns immediately to userspace**! Your event loop thread stays 100% free to handle reads, writes, timers, or HTTP parsing for existing clients.
-  3. Later, a new client sends `SYN` → kernel sends `SYN-ACK` → client replies `ACK`. As soon as the TCP stack moves that established connection into `listen_fd`'s accept queue, the socket wakes its wait queue (`sk_wq`), firing `io_uring`'s registered callback (`io_async_wake`).
-  4. The kernel pops the newly established socket from the accept queue, installs the new `client_fd` into the process FD table, and writes the CQE (`res = client_fd`) into the **Completion Queue** — ready for your backend to reap cleanly!
+     - **Async path (Accept queue IS empty):** Rather than failing with `-EAGAIN` to userspace or parking your thread inside `accept()`, the kernel **arms an internal poll handler (`io_arm_poll_handler`) on `listen_fd`'s wait queue (`sk_wq`)** (this "fast poll" exists since Linux 5.7) and **returns immediately to userspace**! Your event loop thread stays 100% free to handle reads, writes, timers, or HTTP parsing for existing clients.
+  3. Later, a new client sends `SYN` → kernel sends `SYN-ACK` → client replies `ACK`. As soon as the TCP stack moves that established connection into `listen_fd`'s accept queue, the socket wakes its wait queue (`sk_wq`), firing `io_uring`'s registered callback (`io_poll_wake`), which queues task work for the submitting thread.
+  4. When that task work runs, the accept is retried: the kernel pops the newly established socket from the accept queue, installs the new `client_fd` into the process FD table, and writes the CQE (`res = client_fd`) into the **Completion Queue** — ready for your backend to reap cleanly!
 
-*(Note: Internally, for operations that would truly block in the VFS layer—such as buffered disk reads—`io_uring` offloads them to its internal kernel worker pool `io_wqe`. For `IORING_OP_ACCEPT` on TCP sockets, Linux uses non-blocking fast-path + kernel socket wait-queue polling.)*
+*(Note: Internally, for operations that would truly block in the VFS layer—such as buffered disk reads—`io_uring` offloads them to its internal kernel worker threads (`io-wq`, visible as `iou-wrk-*`). For `IORING_OP_ACCEPT` on TCP sockets, Linux uses non-blocking fast-path + kernel socket wait-queue polling.)*
 
 ### 10.3 Ordinary one-shot accept
 
@@ -833,8 +841,8 @@ The application (or runtime) must explicitly use the `io_uring` interface, manag
 
 ### 10.6 Does Node.js use `io_uring` for `accept()`? (Plus PostgreSQL 18 real-world example)
 
-- **Node.js & `libuv`:** Do not assume that a Node.js application automatically uses `io_uring` for TCP `accept()` or `fs.promises.readFile()`. On Linux, `libuv`'s network sockets (`net`, `http`, database TCP sockets) use **`epoll` readiness**, while blocking file/crypto/DNS operations use **libuv's thread pool** (`UV_THREADPOOL_SIZE`). Standard JS APIs (`Promise`, `async`/`await`) are user-space abstractions managed by V8/libuv, not raw `io_uring` bindings. Verify the exact Node.js/libuv version and configuration before making performance claims.
-- **PostgreSQL 18 AIO:** Unlike Node.js, **PostgreSQL 18** introduced a dedicated Asynchronous I/O (AIO) subsystem (`io_method = 'worker' | 'io_uring' | 'sync'`) that explicitly supports native Linux `io_uring` for table scans, bitmap heap scans, and vacuum operations.
+- **Node.js & `libuv`:** Do not assume that a Node.js application automatically uses `io_uring` for TCP `accept()` or `fs.promises.readFile()`. On Linux, `libuv`'s network sockets (`net`, `http`, database TCP sockets) use **`epoll` readiness**, while blocking file/crypto/DNS operations use **libuv's thread pool** (`UV_THREADPOOL_SIZE`). Newer libuv versions can use `io_uring` internally for some things (such as batching `epoll_ctl` calls, or optionally some file operations), but socket readiness still comes from `epoll`. Standard JS APIs (`Promise`, `async`/`await`) are user-space abstractions managed by V8/libuv, not raw `io_uring` bindings. Verify the exact Node.js/libuv version and configuration before making performance claims.
+- **PostgreSQL 18 AIO:** Unlike Node.js, **PostgreSQL 18** introduced a dedicated Asynchronous I/O (AIO) subsystem (`io_method = 'worker' | 'io_uring' | 'sync'`, default `worker`) that explicitly supports native Linux `io_uring` for table scans, bitmap heap scans, and vacuum operations.
 
 ---
 
@@ -846,7 +854,7 @@ The `listen(fd, backlog)` argument specifies the requested maximum length of the
 
 - It is **not** a universal "maximum number of all connections the server can ever handle."
 - The actual value is capped by `net.core.somaxconn`.
-- The incomplete handshake request queue (SYN queue) has its own controls, including `net.ipv4.tcp_max_syn_backlog`.
+- The incomplete handshake request queue (SYN queue) is also bounded by this backlog in current kernels, and `net.ipv4.tcp_max_syn_backlog` is an additional control (see section 6.4).
 
 ### 11.2 What if the accept queue fills?
 
@@ -855,7 +863,7 @@ If the application is not calling `accept()` quickly enough:
 1. Connections complete their 3-way handshake.
 2. The accept queue fills up to `min(backlog, somaxconn)`.
 3. New completed connections cannot be queued successfully.
-4. Depending on kernel configuration (such as `tcp_abort_on_overflow`), the kernel drops/ignores the final `ACK` (causing client retransmissions) or resets the connection (`RST`).
+4. New `SYN`s are dropped while the accept queue is full. For a handshake that was already in progress, the kernel by default ignores the final `ACK` and retransmits its `SYN-ACK` later (the client already believes it is connected); with `tcp_abort_on_overflow=1` it sends a reset (`RST`).
 5. Clients experience delays, retransmissions, connection failures, or timeouts.
 
 *The exact packet-level behavior depends on kernel state and configuration. Do not assume every overflow always produces one identical packet sequence.*
@@ -1048,7 +1056,7 @@ SYN cookies are **not** a complete DDoS solution:
 
 ### 14.1 The historical Cloudflare engineering article
 
-Cloudflare published [*SYN packet handling in the wild*](https://blog.cloudflare.com/syn-packet-handling-in-the-wild/), explaining an important scale problem:
+Cloudflare published [*SYN packet handling in the wild*](https://blog.cloudflare.com/syn-packet-handling-in-the-wild/), (January 2018), explaining an important scale problem:
 
 - SYN cookies are useful for smaller SYN floods.
 - At Cloudflare's scale, attacks can reach extremely high packet rates (tens of millions of packets per second).
@@ -1056,7 +1064,7 @@ Cloudflare published [*SYN packet handling in the wild*](https://blog.cloudflare
 - Cloudflare therefore described **dropping malicious `SYN` packets at the firewall layer** instead of responding to all of them.
 - The article describes using **p0f SYN fingerprints compiled to BPF** and an automation system called **Gatebot** to detect and deploy mitigations.
 
-*Note: This article is historical engineering material (2017) and should not be treated as a complete description of Cloudflare's current production architecture.*
+*Note: This article is historical engineering material (2018) and should not be treated as a complete description of Cloudflare's current production architecture.*
 
 ### 14.2 Why SYN cookies alone were not enough at Cloudflare scale
 
@@ -1101,7 +1109,7 @@ Actual hooks vary by deployment:
 
 ### 14.5 Gatebot
 
-Cloudflare's 2017 article describes **Gatebot** as an automation control loop used to detect attacks and deploy mitigations globally:
+Cloudflare's 2018 article describes **Gatebot** as an automation control loop used to detect attacks and deploy mitigations globally:
 
 ```text
 Observe network traffic
@@ -1439,7 +1447,7 @@ sysctl net.ipv4.tcp_abort_on_overflow
 sudo tcpdump -ni any 'tcp port 8080'
 ```
 
-Filter specifically for `SYN` packets:
+Filter specifically for `SYN` packets (this flag filter works for IPv4):
 
 ```bash
 sudo tcpdump -ni any 'tcp port 8080 and (tcp[tcpflags] & tcp-syn != 0)'
@@ -1504,7 +1512,7 @@ cat /proc/<PID>/limits
 - **"A file descriptor is the connection."** → *Correction:* It is a process-local integer handle pointing via the process FD table to a kernel open file/socket object.
 - **"A socket and a connection are identical."** → *Correction:* A listening socket is a passive endpoint; each accepted connected socket represents one individual TCP connection.
 - **"Every `SYN` always occupies a normal SYN queue entry."** → *Correction:* SYN cookies avoid normal per-request SYN state in cookie mode.
-- **"`listen(backlog)` sets the SYN queue size."** → *Correction:* On modern Linux it controls the **completed accept queue** (capped by `somaxconn`); incomplete requests have `tcp_max_syn_backlog`.
+- **"`listen(backlog)` sets the SYN queue size."** → *Correction:* On modern Linux it controls the **completed accept queue** (capped by `somaxconn`); incomplete requests are limited by the same backlog value in current kernels, plus `tcp_max_syn_backlog` (section 6.4).
 - **"A full accept queue always produces the exact same packet response."** → *Correction:* Behavior depends on kernel configuration (`tcp_abort_on_overflow`) and TCP state; `ACK` drops, retransmissions, `RST`, and timeouts can occur.
 - **"A blocking `accept()` wastes 100% of a CPU core."** → *Correction:* A blocked thread sleeps (`TASK_INTERRUPTIBLE`); it is not busy-spinning.
 - **"`epoll` completes the `read()` or `accept()` for you."** → *Correction:* `epoll` only reports **readiness**; the application still executes the `accept()`/`read()`/`write()` syscalls.

@@ -23,7 +23,7 @@ related:
 
 # 🔌 gRPC — Contract-First Microservice Communication Over HTTP/2
 
-**gRPC (Google Remote Procedure Call)** is a high-performance RPC framework built on top of **HTTP/2** and **Protocol Buffers (`protobuf`)**. Instead of hand-writing HTTP endpoints, JSON serializers, and client SDKs for every programming language, you define your service contract once in a `.proto` file and let gRPC generate compact, strongly typed client and server stubs across languages.
+**gRPC** (originally created at Google; officially a recursive acronym, *gRPC Remote Procedure Calls*) is a high-performance RPC framework built on top of **HTTP/2** and **Protocol Buffers (`protobuf`)**. Instead of hand-writing HTTP endpoints, JSON serializers, and client SDKs for every programming language, you define your service contract once in a `.proto` file and let gRPC generate compact, strongly typed client and server stubs across languages.
 
 ### Quick Mental Model
 
@@ -54,7 +54,7 @@ Every time a team invents or adopts a communication protocol (REST, SOAP, GraphQ
   1. You define methods and message schemas once inside a `.proto` contract.
   2. Google's `protoc` compiler (or runtime loader) generates the client stub and server skeleton in almost any language — e.g., a Python client calls a Node.js or Go server as if calling a local function.
   3. All low-level **HTTP/2 framing** is hidden inside the gRPC core runtime.
-- **Why gRPC stays on HTTP/2 (not HTTP/3 yet):** gRPC is deeply integrated into HTTP/2's low-level stream framing and existing Layer 7 proxy ecosystem (Nginx, Envoy). Moving the entire runtime to HTTP/3/QUIC requires a compelling payoff beyond what datacenter HTTP/2 already achieves.
+- **Why gRPC stays on HTTP/2 (not HTTP/3 yet):** gRPC is deeply integrated into HTTP/2's low-level stream framing and existing Layer 7 proxy ecosystem (Nginx, Envoy). Moving the entire runtime to HTTP/3/QUIC requires a compelling payoff beyond what datacenter HTTP/2 already achieves. (Some implementations, such as grpc-dotnet, can already run over HTTP/3, but HTTP/2 is the standard.)
 
 ---
 
@@ -66,6 +66,9 @@ Because HTTP/2 supports bidirectional byte streams, gRPC gives you four patterns
 - **2. Server Streaming RPC (1 Request → Stream of Responses):** Client sends 1 request, server streams back multiple messages (`rpc readTodosStream(noParam) returns (stream TodoItem);`). Ideal for live job progress, log tailing, event feeds, or chunked file downloads.
 - **3. Client Streaming RPC (Stream of Requests → 1 Response):** Client streams many chunks, server processes them and replies once (`rpc uploadFile(stream Chunk) returns (UploadReceipt);`). Ideal for large file uploads or IoT/telemetry batching.
 - **4. Bidirectional Streaming RPC (Stream ↔ Stream):** Both client and server read and write to independent streams concurrently in any order (`rpc chat(stream Msg) returns (stream Msg);`). Ideal for real-time collaboration, chat, or interactive pipelines.
+
+> [!tip] Always set a deadline
+> A gRPC client can attach a **deadline** to any call. When it expires, the call fails with `DEADLINE_EXCEEDED` and is cancelled. There is no useful default deadline, so without one a call can wait forever.
 
 ---
 
@@ -99,13 +102,14 @@ message TodoItems {
 ```
 
 ### 3.2 Setup & Common Pitfalls Caught Live
-- Never name your project folder `grpc` when running `npm install grpc` — npm refuses to install a package inside a project with the exact same name.
+- Never name your project folder `grpc` when running `npm install grpc`: `npm init -y` uses the folder name as the package name, and npm refuses to install a package inside a project with the exact same name.
 - Avoid naming an empty message `void` if your loader/language treats it as a reserved keyword — `noParam {}` avoids parser clashes.
 - Use `@grpc/grpc-js` (modern pure-JS successor to the deprecated `grpc` C++ addon) alongside `@grpc/proto-loader`.
 
 ```bash
 mkdir grpc-todo-demo && cd grpc-todo-demo
 npm init -y
+npm pkg set type=module   # the code below uses `import` syntax (ES modules)
 npm install @grpc/grpc-js @grpc/proto-loader
 ```
 
@@ -155,7 +159,9 @@ server.addService(todoPackage.Todo.service, {
 server.bindAsync(
   "0.0.0.0:40000",
   grpc.ServerCredentials.createInsecure(),
-  () => {
+  (err) => {
+    if (err) throw err;
+    // Very old @grpc/grpc-js versions also need server.start() here
     console.log("gRPC Todo server listening on 0.0.0.0:40000");
   }
 );
@@ -207,20 +213,20 @@ node client.js "Do laundry"
 ### Pros
 - **Compact & Fast:** Binary Protobuf payloads + HTTP/2 multiplexing cut serialization size and CPU cost vs. verbose JSON over HTTP/1.1.
 - **Polyglot Unified Ecosystem:** One `.proto` file generates consistent clients across Go, Python, Node.js, Java, and Rust.
-- **4 Streaming Modes + Built-in Cancellation:** Supports request cancellation cleanly over HTTP/2 (`RST_STREAM` cancels the stream ID so the backend can abort wasted work).
+- **4 Streaming Modes + Built-in Cancellation:** Supports request cancellation cleanly over HTTP/2 (`RST_STREAM` cancels the stream ID so the backend can abort wasted work; your handler still has to notice the cancellation and stop).
 
 ### Cons
-- **Strict Schema Friction:** Teams must maintain and version `.proto` contracts carefully; adding breaking changes across hundreds of files slows rapid schema experimentation compared to flexible REST/JSON.
+- **Strict Schema Friction:** Teams must maintain and version `.proto` contracts carefully; adding breaking changes across hundreds of files slows rapid schema experimentation compared to flexible REST/JSON. The golden rule for safe changes: **never reuse or renumber a field number**; mark removed ones as `reserved`.
 - **Thick Client Runtime:** Generated clients still rely on gRPC libraries that must be updated/patched across services.
 - **No Native Browser Support:** Browsers do not expose raw HTTP/2 framing control to JavaScript, so web apps cannot call standard gRPC servers directly without an intermediate **gRPC-Web proxy** (such as Envoy).
-- **HTTP/2 Proxying & Connection Fragility:** Dumb Layer 4 load balancers pin a client's single long-lived HTTP/2 TCP socket to **one backend instance** forever! Production gRPC requires **Layer 7 gRPC-aware load balancing** (Envoy, Nginx, Linkerd, Istio) that inspects individual HTTP/2 streams. Also, if that 1 TCP socket dies or times out at a middlebox, *all* active unary and streaming RPCs on it fail together.
-- **Minimal Built-In Rich Errors:** Only coarse gRPC status codes (`NOT_FOUND`, `INVALID_ARGUMENT`) unless you structure custom metadata trailers.
+- **HTTP/2 Proxying & Connection Fragility:** Dumb Layer 4 load balancers pin a client's single long-lived HTTP/2 TCP socket to **one backend instance** for as long as that connection lives! Production gRPC requires **Layer 7 gRPC-aware load balancing** (Envoy, Nginx, Linkerd, Istio) that inspects individual HTTP/2 streams (or client-side load balancing, e.g. the `round_robin` policy or xDS). Also, if that 1 TCP socket dies or times out at a middlebox, *all* active unary and streaming RPCs on it fail together.
+- **Minimal Built-In Rich Errors:** Only coarse gRPC status codes (`NOT_FOUND`, `INVALID_ARGUMENT`) plus a message string, unless you use the richer error model (`google.rpc.Status` details) or custom metadata trailers.
 
 ### Case Study: Spotify (`Hermes` → `gRPC`)
 Spotify originally built an internal custom protocol called **Hermes** that worked flawlessly technically. Yet they migrated to **gRPC** anyway because **every new hire had to learn proprietary Hermes tooling and libraries from scratch**, whereas gRPC gave them industry-wide familiarity, docs, and tooling out of the box.
 
 > [!tip] Service Mesh Shortcut (Sidecar Pattern)
-> In Kubernetes / Cloud-Native clusters using **Envoy / Istio sidecars**, your backend app can even talk simple HTTP/1.1 locally to its localhost sidecar container, and the sidecars automatically handle **gRPC, mTLS, retries, and Layer 7 load balancing** between pods!
+> In Kubernetes / Cloud-Native clusters using **Envoy / Istio sidecars**, your backend app can even talk simple HTTP/1.1 locally to its localhost sidecar container (turning JSON/REST into gRPC this way needs gRPC-JSON transcoding to be configured), and the sidecars automatically handle **gRPC, mTLS, retries, and Layer 7 load balancing** between pods!
 
 ---
 
@@ -275,6 +281,9 @@ flowchart LR
 1. Browser calls `TrackOrder({ orderId: 9482 })` using the generated **gRPC-Web** JS client.
 2. **Envoy Proxy** intercepts the request, strips/converts gRPC-Web framing into native **HTTP/2 gRPC**, and routes it to `Tracking Service`.
 3. `Tracking Service` periodically fetches live coordinates (`Location Service`) and recalculates arrival (`Routing Service`) over internal gRPC, and calls `call.write(etaUpdate)` on its **Server Stream** back through Envoy to the browser!
+
+> [!note] gRPC-Web limitation
+> gRPC-Web supports **unary** and **server-streaming** calls only (in the official JS client, server streaming needs the `grpcwebtext` mode). Client streaming and bidirectional streaming are not available from the browser.
 
 ### Example 3: Large Video Upload + Sidecar Service Mesh (`Client Streaming + Bidir Status`)
 For heavy media pipelines (uploading a 2 GB video and watching transcoding progress):

@@ -99,7 +99,7 @@ flowchart LR
     end
 ```
 
-1. **Per-Record Keystream + Nonce (IV):** The cipher combines the session traffic key with a unique **Nonce / IV** (derived from a base IV XORed with the record sequence number) to generate a one-time keystream block, which is XORed with plaintext bytes. *(Using a unique nonce per record guarantees identical requests like `GET /` encrypt to completely different ciphertext every time.)*
+1. **Per-Record Keystream + Nonce (IV):** The cipher combines the session traffic key with a unique **Nonce / IV** (in TLS 1.3, and in TLS 1.2's ChaCha20 suites, derived from a base IV XORed with the record sequence number; TLS 1.2's AES-GCM suites use a fixed salt plus an explicit per-record nonce) to generate a one-time keystream block, which is XORed with plaintext bytes. *(Using a unique nonce per record guarantees identical requests like `GET /` encrypt to completely different ciphertext every time.)*
 2. **Authentication Tag (Integrity):** Simultaneously, GCM (`GMAC`) or `Poly1305` computes a **16-byte authentication tag** over both the ciphertext and the TLS record header (**Associated Data**).
 3. **Decryption & Tamper Check:** The receiver reverses the XOR/block cipher using its matching directional traffic key and sequence-derived nonce, and **verifies the authentication tag**. If even 1 bit was flipped by an attacker, decryption fails immediately and TLS aborts the connection.
 
@@ -123,19 +123,19 @@ Encryption alone without authentication still lets an active Man-in-the-Middle (
 ### 3.2 Certificate TTL (Validity Window), Session Ticket TTL & Revocation
 Every X.509 certificate has a fixed lifetime defined by **`NotBefore`** and **`NotAfter`** timestamps — effectively the certificate's **TTL**:
 
-- **Why certificate TTLs keep shrinking:** Historically certificates lasted 2–3 years; today public CAs cap certificates at ~1 year (moving toward **47 days** under CA/Browser Forum schedules), **Let's Encrypt defaults to 90 days**, and edge providers like Cloudflare often rotate edge keys/certs every few weeks.
+- **Why certificate TTLs keep shrinking:** Historically certificates lasted 2–3 years; the CA/Browser Forum limit for public certificates dropped from 398 days to **200 days** in March 2026, and drops to **100 days** in March 2027 and **47 days** in March 2029. **Let's Encrypt defaults to 90 days** (moving to [64 days in February 2027 and 45 days in February 2028](https://letsencrypt.org/2025/12/02/from-90-to-45.html)), and edge providers like Cloudflare renew edge certificates automatically, well before they expire.
   - **Smaller blast radius:** If a private key leaks, it stops being trusted much sooner.
   - **Automation over human error:** Short TTLs force automated renewal (`ACME` / `cert-manager`), preventing expired-cert outages.
 - **Don't confuse the 3 different "TTLs" in HTTPS:**
   - **Certificate TTL (`NotBefore` → `NotAfter`):** How long browsers trust the server's signed identity certificate (days/months).
-  - **TLS Session / PSK Ticket TTL:** How long a client can resume a session (`1-RTT` / `0-RTT`) without a full key exchange (hours to ~1 day; servers rotate Session Ticket Encryption Keys frequently to keep Forward Secrecy).
+  - **TLS Session / PSK Ticket TTL:** How long a client can resume a session (`1-RTT` / `0-RTT`) without a full key exchange (commonly hours to ~1 day, at most 7 days in TLS 1.3; servers rotate Session Ticket Encryption Keys frequently to limit the damage to Forward Secrecy if one leaks).
   - **DNS Record TTL:** How long resolvers cache the domain's IP address (`A`/`AAAA`) or ACME `_acme-challenge` TXT validation records (seconds to hours).
 - **Revoking a Certificate Before Its TTL Expires:**
-  - If a server is compromised early, waiting 90 days for `NotAfter` is too long. CAs publish revocations via **CRL** (Certificate Revocation Lists) or **OCSP** (Online Certificate Status Protocol).
+  - If a server is compromised early, waiting 90 days for `NotAfter` is too long. CAs publish revocations via **CRL** (Certificate Revocation Lists) or **OCSP** (Online Certificate Status Protocol). OCSP is now optional for CAs, and Let's Encrypt [shut down its OCSP service in 2025](https://letsencrypt.org/2024/12/05/ending-ocsp.html) and relies on CRLs only.
   - **OCSP Stapling:** Instead of forcing the user's browser to contact the CA during every handshake (slow + leaks which site you are visiting), the **server** periodically fetches a short-TTL signed OCSP proof from the CA and "staples" it directly into the TLS handshake.
 
 ### 3.3 Important `ClientHello` Extensions
-- **SNI (Server Name Indication):** One server IP often hosts dozens of HTTPS websites (`a.com`, `b.com`). Because TLS runs *before* HTTP headers (`Host: a.com`) are sent, the client puts the target hostname inside the `ClientHello` **SNI extension** so the server knows which TLS certificate to send back.
+- **SNI (Server Name Indication):** One server IP often hosts dozens of HTTPS websites (`a.com`, `b.com`). Because TLS runs *before* HTTP headers (`Host: a.com`) are sent, the client puts the target hostname inside the `ClientHello` **SNI extension** so the server knows which TLS certificate to send back. Normal SNI is sent in **plaintext**, so observers can see which site you visit; **Encrypted Client Hello (ECH, [RFC 9849](https://www.rfc-editor.org/rfc/rfc9849))** fixes this where both sides support it.
 - **ALPN (Application-Layer Protocol Negotiation):** Lets client and server agree on **`h2` (HTTP/2)** vs. **`http/1.1`** inside the TLS handshake so no extra round trip is needed afterward.
 - **PSK (Pre-Shared Key) & Session Resumption:** If the client already completed a full handshake earlier, the server can issue a session ticket / PSK so future connections skip key negotiation and encrypt right away (**`0-RTT`**).
 
@@ -149,15 +149,15 @@ Both **TLS 1.0 (1999)** and **TLS 1.1 (2006)** are officially deprecated (**RFC 
 - **Cipher suites & algorithms:** Relied on `RSA` static key exchange, `DES` / `3DES` / `RC4` / `AES-CBC`, and `MD5` + `SHA-1` HMACs.
 - **Major flaws:**
   - Used **implicit chained IVs** in CBC mode (last ciphertext block of record $N$ became the IV of record $N+1$), enabling the **BEAST** chosen-plaintext attack.
-  - **MAC-then-Encrypt** in CBC mode enabled padding-oracle attacks (**POODLE**).
+  - **MAC-then-Encrypt** in CBC mode left room for padding-oracle attacks (the famous **POODLE** attack targeted SSL 3.0, and some faulty TLS implementations were also vulnerable).
   - `RC4` had statistical biases allowing plaintext recovery after many requests.
 
 ### TLS 1.1 (2006)
 - **What it fixed over 1.0:** Replaced chained IVs with an **explicit random IV per record** inside CBC mode (defeating BEAST) and tightened padding error handling.
 - **Why TLS 1.1 still failed and got deprecated:**
-  - Still used **no AEAD ciphers** (`AES-GCM` and `ChaCha20-Poly1305` did not exist until TLS 1.2!).
+  - Still used **no AEAD ciphers** (`AES-GCM` and `ChaCha20-Poly1305` cipher suites are only available from TLS 1.2 onwards!).
   - Still depended on **CBC mode** (leaving it exposed to timing/padding-oracle variants like **Lucky13**) and weak **`MD5`/`SHA-1`** hashes in the handshake PRF and MACs.
-  - Still permitted **static RSA key exchange** (no mandatory Forward Secrecy) and export/weak ciphers like `3DES` (**Sweet32**) and `RC4`.
+  - Still permitted **static RSA key exchange** (no mandatory Forward Secrecy) and weak ciphers like `3DES` (**Sweet32**) and `RC4`.
 
 ---
 
@@ -166,7 +166,7 @@ Both **TLS 1.0 (1999)** and **TLS 1.1 (2006)** are officially deprecated (**RFC 
 ![TLS 1.2 RSA Handshake](images/tls-1-2-rsa-handshake.png)
 *Figure 2: TLS 1.2 handshake using RSA key exchange (2 full round trips before encrypted `GET /` begins).*
 
-TLS 1.2 (2008, RFC 5246) introduced **AEAD ciphers** (`AES-GCM`, `ChaCha20-Poly1305`) and **`SHA-256`**, making it secure **when configured strictly** — though it still allows legacy options and requires **2 Round Trips (2-RTT)** for a full handshake.
+TLS 1.2 (2008, RFC 5246) introduced **AEAD ciphers** (`AES-GCM`; `ChaCha20-Poly1305` was added later, in [RFC 7905](https://www.rfc-editor.org/rfc/rfc7905)) and **`SHA-256`**, making it secure **when configured strictly** — though it still allows legacy options and requires **2 Round Trips (2-RTT)** for a full handshake.
 
 ### 5.1 TLS 1.2 Step-by-Step (Static RSA Key Exchange Flow)
 1. **Flight 1 (`ClientHello`):** Client sends TLS `1.2`, a 32-byte `ClientRandom`, SNI hostname, and supported **cipher suites** — each naming 4 algorithms, e.g. `TLS_RSA_WITH_AES_128_GCM_SHA256` *(Key Exchange = `RSA`, Auth = `RSA`, Bulk Cipher = `AES-128-GCM`, Hash/PRF = `SHA-256`)*.
@@ -190,7 +190,7 @@ Even if TLS 1.2 uses `AES-256-GCM`, choosing **RSA for key exchange** creates a 
 
 **How industry responded:**
 - Replace RSA key exchange with **Ephemeral Diffie-Hellman (`DHE` / `ECDHE`)**, achieving **Perfect Forward Secrecy (PFS)**.
-- Shorten certificate lifetimes (e.g., 90 days via Let's Encrypt, or short-lived edge keys rotated every few weeks).
+- Shorten certificate lifetimes (e.g., 90 days or less via Let's Encrypt).
 
 ---
 
@@ -216,10 +216,14 @@ Instead of having the client invent a secret and encrypt/mail it to the server, 
      $$S = A^y \bmod n = (g^x \bmod n)^y \bmod n = g^{xy} \bmod n$$
 5. **Key Derivation:** Both sides end up with the **identical secret $S = g^{xy} \bmod n$**, which is fed into a Key Derivation Function (KDF) to produce the symmetric traffic keys.
 
+> [!caution] DH alone does not authenticate anyone
+> A man-in-the-middle could run one DH exchange with the client and another with the server. That is why TLS has the server **sign** the handshake with its certificate's private key.
+
 ### 6.2 Why Attackers Can't Break It & Why `ECDHE` Is Faster
 - **One-way trapdoor (Discrete Logarithm Problem):** Even though an attacker captures $g$, $n$, $A = g^x \bmod n$, and $B = g^y \bmod n$, solving for $x$ or $y$ when $n$ is a 2048-bit+ prime (due to the modulo wrapping around) is computationally infeasible.
 - **Elliptic Curve Diffie-Hellman Ephemeral (`ECDHE`):** Uses elliptic-curve point multiplication (such as **`X25519`** or **`P-256`**) instead of huge integer powers. It delivers **equivalent security with much smaller keys** (e.g., 256-bit ECC $\approx$ 3072-bit RSA/DH), making handshakes much faster!
 - **Why Forward Secrecy works:** Because $x$ and $y$ are **ephemeral** (fresh per connection and discarded from RAM as soon as the handshake finishes), stealing the server's long-term identity private key later **cannot** reconstruct past $x$, $y$, or $g^{xy} \bmod n$!
+- **Post-quantum note:** A large enough quantum computer could break both classic DH and ECDH, so recorded traffic could be decrypted later. Major browsers and CDNs now use the hybrid group **`X25519MLKEM768`** (`X25519` + ML-KEM) with TLS 1.3 to protect against this.
 
 ---
 
@@ -232,7 +236,7 @@ TLS 1.3 (2018, **RFC 8446**) is a major redesign focused on **speed (1-RTT)** an
 
 ### 7.1 What TLS 1.3 Removed vs. Enforced
 - **Removed completely:** Static RSA key exchange, non-ephemeral DH, `CBC` block modes, `RC4`, `3DES`, `MD5`, `SHA-1`, TLS compression (CRIME), and insecure renegotiation.
-- **Mandatory Forward Secrecy:** Every TLS 1.3 key exchange uses **`ECDHE`** (e.g., `X25519`, `P-256`) or **`FFDHE`**.
+- **Forward Secrecy by default:** Every full TLS 1.3 handshake uses **`ECDHE`** (e.g., `X25519`, `P-256`) or **`FFDHE`**. (The exceptions are resumption in the PSK-only mode `psk_ke` and `0-RTT` early data, which do not have forward secrecy.)
 - **AEAD Ciphers Only:** Cipher suites no longer bundle key exchange or signature choices — they specify *only* the AEAD bulk cipher + HKDF hash:
   - `TLS_AES_128_GCM_SHA256`
   - `TLS_AES_256_GCM_SHA384`
@@ -259,7 +263,7 @@ TLS 1.3 passes the Diffie-Hellman shared secret (plus optional PSK) through **HK
 
 ### 7.4 `0-RTT` (Zero Round-Trip Time) Early Data & Certificate Compression
 - **`0-RTT` via PSK:** If the client previously connected and stored a server-issued **Pre-Shared Key (PSK / session ticket)**, the client can send **encrypted `GET /` application data right inside the first `ClientHello` flight**!
-  - **Trade-off / Caution:** `0-RTT` early data is **not replay-protected** (an attacker could replay the first packet). Backends must restrict `0-RTT` exclusively to safe, **idempotent** operations (`GET` / idempotent reads), never non-idempotent mutations (`POST /transfer`).
+  - **Trade-off / Caution:** `0-RTT` early data is **not replay-protected** (an attacker could replay the first packet). Backends must restrict `0-RTT` exclusively to safe, **idempotent** operations (`GET` / idempotent reads), never non-idempotent mutations (`POST /transfer`). A server can refuse an early request with HTTP **`425 Too Early`** ([RFC 8470](https://www.rfc-editor.org/rfc/rfc8470)) so the client retries after the handshake.
 - **Certificate Compression (RFC 8879):** Server certificate chains can span multiple KB across multiple TCP segments, eating into TCP's initial congestion window. Compressing certificates (`zlib` / `brotli` / `zstd`) keeps TLS 1.3's Flight 2 compact so it finishes inside fewer TCP segments.
 
 ---
@@ -281,7 +285,7 @@ TLS 1.3 passes the Diffie-Hellman shared secret (plus optional PSK) through **HK
   - Handshake privacy: Certificates still sent in plaintext
 - **TLS 1.3 (Current Standard — 2018):**
   - Handshake latency: **1-RTT** (or **0-RTT** with PSK)
-  - Key exchange: **Mandatory Ephemeral Diffie-Hellman (`ECDHE` / `X25519` / `FFDHE`)** — always has Perfect Forward Secrecy
+  - Key exchange: **Ephemeral Diffie-Hellman (`ECDHE` / `X25519` / `FFDHE`)** — Perfect Forward Secrecy in all full handshakes (not in PSK-only resumption or `0-RTT` data)
   - Bulk encryption: **AEAD only** (`AES-128-GCM`, `AES-256-GCM`, `ChaCha20-Poly1305`)
   - Key derivation: Clean **`HKDF`** schedule separating handshake vs. application keys
   - Handshake privacy: Server `Certificate` and extensions are **encrypted**

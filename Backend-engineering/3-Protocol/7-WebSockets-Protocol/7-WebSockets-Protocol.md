@@ -23,7 +23,7 @@ related:
 
 # 🔌 WebSockets — Full-Duplex Bidirectional Communication on the Web
 
-**WebSockets** (`ws://` and `wss://`) provide **true bidirectional, full-duplex communication** inside web browsers without exposing dangerous raw TCP sockets directly to client-side JavaScript. Instead, a WebSocket begins as a valid **HTTP/1.1** request, negotiates a protocol switch (`101 Switching Protocols`), and then **reuses the underlying persistent TCP connection** for low-overhead, two-way messaging.
+**WebSockets** (`ws://` and `wss://`) provide **true bidirectional, full-duplex communication** inside web browsers without exposing dangerous raw TCP sockets directly to client-side JavaScript. Instead, a WebSocket classically begins as a valid **HTTP/1.1** request, negotiates a protocol switch (`101 Switching Protocols`), and then **reuses the underlying persistent TCP connection** for low-overhead, two-way messaging.
 
 ### Quick Mental Model
 
@@ -48,7 +48,7 @@ related:
 *Figure 1: WebSockets rides on HTTP/1.1 persistent connections — opening with `GET ... UPGRADE` and `101 Switching Protocols`, then allowing unconstrained bidirectional messages.*
 
 ### Why Persistent HTTP/1.1 Was Needed First
-- **HTTP/1.0:** Open TCP → send 1 request → receive 1 response → close TCP. Persistent two-way communication was impossible because every exchange tore down the socket.
+- **HTTP/1.0:** Open TCP → send 1 request → receive 1 response → close TCP. By default, persistent two-way communication was impossible because every exchange tore down the socket.
 - **HTTP/1.1 (`keep-alive`):** Introduced **persistent TCP connections** kept open across multiple requests. Because the TCP socket already stays open, WebSockets could reuse that connection and upgrade it into a full-duplex channel.
 
 ### How It Works at High Level
@@ -76,11 +76,11 @@ Sec-WebSocket-Version: 13
 Origin: http://example.com
 ```
 
-- **`Upgrade: websocket` & `Connection: Upgrade`:** **Hop-by-hop headers** telling the server (and every proxy hop along the way) to switch this TCP connection from HTTP to the WebSocket protocol.
+- **`Upgrade: websocket` & `Connection: Upgrade`:** **Hop-by-hop headers** asking the server to switch this TCP connection from HTTP to the WebSocket protocol. Because they apply to one hop only, every proxy along the way must understand them and pass the upgrade on itself.
 - **`Sec-WebSocket-Key`:** Random Base64-encoded nonce sent by the client to prove the request is a genuine WebSocket handshake.
 - **`Sec-WebSocket-Protocol`:** Optional subprotocols understood by the application (here, `chat` or `superchat`). This is app-level metadata rather than part of the core framing spec.
 - **`Sec-WebSocket-Version: 13`:** Standard WebSocket protocol version (RFC 6455).
-- **`Origin`:** Browser-supplied origin header so the server can reject unauthorized cross-site WebSocket connections.
+- **`Origin`:** Browser-supplied origin header so the server can reject unauthorized cross-site WebSocket connections. The browser does **not** block cross-origin WebSockets by itself (no CORS), so the server **must** check `Origin`, or a malicious site can open a socket using the user's cookies (**Cross-Site WebSocket Hijacking**).
 
 ### Server `101` Response
 ```http
@@ -93,7 +93,22 @@ Sec-WebSocket-Protocol: chat
 
 - **`101 Switching Protocols`:** Confirms the socket is now speaking WebSocket instead of HTTP.
 - **`Sec-WebSocket-Accept`:** Derived by taking `Sec-WebSocket-Key`, concatenating the standard RFC 6455 magic GUID (`258EAFA5-E914-47DA-95CA-C5AB0DC85B11`), hashing with **SHA-1**, and Base64-encoding the digest. This ensures a normal HTTP server or non-WebSocket endpoint cannot accidentally trigger a handshake.
-- **`Sec-WebSocket-Protocol: chat`:** Server selects the subset of requested subprotocols it actually supports (`chat`, dropping `superchat`).
+- **`Sec-WebSocket-Protocol: chat`:** Server selects **one** of the requested subprotocols that it actually supports (here `chat`, not `superchat`).
+
+### After the Upgrade — WebSocket Frames
+Data now travels as small binary **frames** (header of 2–14 bytes), and one message can be split over several frames.
+
+| Opcode | Frame | Purpose |
+| :---: | :--- | :--- |
+| `0x0` | Continuation | Next part of a fragmented message |
+| `0x1` | Text | UTF-8 message |
+| `0x2` | Binary | Raw bytes |
+| `0x8` | Close | Closing handshake |
+| `0x9` | Ping | Heartbeat request |
+| `0xA` | Pong | Heartbeat reply |
+
+- Frames sent from **client → server** must be **masked** (XORed with a random 4-byte key) to protect proxies from cache-poisoning attacks. Server → client frames are not masked. Masking is **not** encryption; use `wss://` for that.
+- **HTTP/2 and HTTP/3** can also carry WebSockets, using an **Extended `CONNECT`** request instead of `Upgrade` ([RFC 8441](https://www.rfc-editor.org/rfc/rfc8441), [RFC 9220](https://www.rfc-editor.org/rfc/rfc9220)).
 
 ---
 
@@ -116,8 +131,8 @@ WebSockets shine whenever **both** client and server must emit low-latency event
 
 ### Cons
 - **Proxy Complexity (Layer 7 Proxies):** Because `Upgrade` is hop-by-hop, a Layer 7 reverse proxy must understand WebSockets — terminating the client's socket, opening a separate WebSocket connection to the upstream backend, and forwarding frames across both.
-- **Idle Timeouts & `ping` / `pong` Heartbeats:** Long-lived connections can sit quiet for minutes, causing middle routers, NAT tables, or proxies to silently drop connection state. WebSocket implementations send periodic **`ping` / `pong`** control frames to keep the TCP connection alive.
-- **Stateful & Harder to Horizontally Scale:** Normal stateless HTTP requests can hit any backend instance behind a load balancer. With WebSockets, each client is pinned to a specific server's TCP socket — forcing **Layer 4 load balancing** (or sticky sessions) plus a Pub/Sub backplane (like Redis) to broadcast messages across multiple backend instances.
+- **Idle Timeouts & `ping` / `pong` Heartbeats:** Long-lived connections can sit quiet for minutes, causing middle routers, NAT tables, or proxies to silently drop connection state. WebSocket implementations send periodic **`ping` / `pong`** control frames to keep the TCP connection alive. (Browser JavaScript cannot send pings itself; the server usually sends them and the browser replies automatically.)
+- **Stateful & Harder to Horizontally Scale:** Normal stateless HTTP requests can hit any backend instance behind a load balancer. With WebSockets, each client stays pinned to one server for the life of its connection (both Layer 4 and WebSocket-aware Layer 7 load balancers handle this). Connections are hard to rebalance, and you need a Pub/Sub backplane (like Redis) to broadcast messages across multiple backend instances. (Sticky sessions are needed if a library also falls back to HTTP polling.)
 - **Extra Connection Bookkeeping:** Servers must actively prune closed/dead sockets and manage concurrent file descriptors.
 
 > [!tip] Rule of Thumb: Do you actually need bidirectional?
@@ -131,7 +146,7 @@ In this lab, one central Node.js server accepts WebSocket upgrades from multiple
 
 ### 5.1 Node.js WebSocket Server
 
-Using Node's built-in `http` module wrapped with the `websocket` npm package:
+Using Node's built-in `http` module wrapped with the `websocket` npm package (`npm install websocket`, save as `server.mjs`, run with `node server.mjs`):
 
 ```javascript
 import http from "node:http";
@@ -153,6 +168,7 @@ httpServer.listen(8080, "127.0.0.1", () => {
 
 // 3. Fires ONLY when a client sends a valid WebSocket Upgrade request
 websocket.on("request", (request) => {
+  // Toy demo: accepts any origin. In production, check request.origin first!
   const connection = request.accept(null, request.origin);
   const userId = connection.socket.remotePort; // Unique client ephemeral port!
 
@@ -199,6 +215,8 @@ ws.onmessage = (event) => {
 };
 
 // Send messages from any tab -> broadcast to all open tabs
+// Run these lines one at a time, after the connection is open
+// (calling send() while still CONNECTING throws an InvalidStateError)
 ws.send("Hi everyone!");
 
 // Test graceful disconnect from one tab
@@ -222,7 +240,7 @@ ws.close();
 - **Why do WebSocket apps send `ping` and `pong` frames?**
   Intermediate NAT gateways, proxies, and routers silently drop idle TCP mappings if no traffic flows for a while. Periodic `ping`/`pong` heartbeats keep the connection alive and detect half-open dead clients quickly.
 - **Why are WebSockets harder to horizontally scale than REST APIs, and when should you pick SSE instead?**
-  WebSockets are **stateful** — clients stay pinned to one server's socket, requiring sticky/Layer 4 routing plus a Pub/Sub bus (e.g., Redis) to fan out messages across servers. If you only need **server → client** pushes (notifications, AI token streaming, live feeds), **SSE** stays standard stateless-friendly HTTP and auto-reconnects natively.
+  WebSockets are **stateful** — clients stay pinned to one server's socket, so connections are hard to rebalance and you need a Pub/Sub bus (e.g., Redis) to fan out messages across servers. If you only need **server → client** pushes (notifications, AI token streaming, live feeds), **SSE** stays plain HTTP (although it is also a long-lived connection) and auto-reconnects natively.
 
 ### Glossary
 

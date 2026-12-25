@@ -56,7 +56,7 @@ UDP handles *transmission*, but TCP adds **control**:
 - **Layer 4 Ports:** Like UDP, TCP uses 16-bit ports (`0–65,535`) so multiple applications on the same IP host can communicate concurrently (**multiplexing and demultiplexing**).
 - **Controlled Byte Stream:** Applications do not send self-contained "TCP messages." You write a stream of bytes into a socket, and the OS kernel buffers and chunks them into **TCP segments** (each encapsulated inside a Layer 3 IP packet).
 - **Connection & State Required:** You cannot fire data to a random TCP port without opening a session first. Because UDP lacks this control and acts like an unthrottled firehose, firewalls often block or rate-limit UDP more aggressively than TCP.
-- **Header Footprint:** Default TCP header is **20 bytes** (expandable to **60 bytes** with options), stacked atop IPv4's **20–60 bytes**. Sending a 1-byte keystroke (`\n` or `ls`) over SSH or `netcat` carries at least **40 bytes** of IP + TCP headers alongside it.
+- **Header Footprint:** Default TCP header is **20 bytes** (expandable to **60 bytes** with options), stacked atop IPv4's **20–60 bytes**. Sending a tiny keystroke (a 1-byte `\n`, or the 2 bytes `ls`) over SSH or `netcat` carries at least **40 bytes** of IP + TCP headers alongside it.
 
 ---
 
@@ -80,7 +80,7 @@ A TCP connection is a formal agreement stored as session state on **both** machi
 
 - Every inbound TCP segment is identified by its **4-tuple**: `(Source IP, Source Port, Destination IP, Destination Port)`.
 - The OS hashes these four values to perform an $O(1)$ lookup in its connection table and locate the matching **Socket / File Descriptor (FD)** (a Layer 5 Session concept).
-- **Drop if unknown:** If an incoming segment does not match an established connection in the table, the OS drops it (or replies with `RST`/ICMP). You cannot inject blind data packets without first completing a handshake.
+- **Drop if unknown:** If an incoming segment does not match an established connection in the table, the OS rejects it, normally by replying with `RST` (a `SYN` to a listening port is the exception, since it starts a new connection). You cannot inject blind data packets without first completing a handshake.
 
 ### 3.2 How Many Connections Can One Server Handle?
 If ports only go up to `65,535`, why can platforms like WhatsApp handle **~3 million concurrent TCP connections per server**?
@@ -92,7 +92,7 @@ If ports only go up to `65,535`, why can platforms like WhatsApp handle **~3 mil
 ### 3.3 Out-of-Order Arrival, Multipath TCP & Retransmission
 Because underlying IP packets have no fixed path across internet routers, `Segment 1`, `Segment 2`, and `Segment 3` can arrive out of order — or get dropped completely.
 
-- TCP stamps every byte/segment with a **Sequence Number** so the receiver can buffer and reassemble segments in exact order before delivering bytes to the application.
+- TCP numbers every **byte** of the stream; each segment carries the **Sequence Number** of its first byte so the receiver can buffer and reassemble segments in exact order before delivering bytes to the application.
 - If `Segment 1` is missing while `2` and `3` arrive, TCP holds `2` and `3` and triggers **retransmission** of `1` — this is what makes TCP reliable.
 - *(Related extension: **Multipath TCP (MPTCP)** lets a device like a smartphone split one logical connection across multiple interfaces simultaneously, such as Wi-Fi + LTE, and reassemble segments at the receiver.)*
 
@@ -108,8 +108,10 @@ Before any application data moves, both endpoints must synchronize their initial
 Walking through Client `10.0.0.1:5555` connecting to an SSH server at `10.0.0.2:22`:
 
 1. **`SYN` (Client → Server):** Client sets the `SYN` flag and sends its initial sequence number (e.g., `Seq = 1000`).
-2. **`SYN-ACK` (Server → Client):** Server acknowledges the client's `SYN` and sends its own initial sequence number (e.g., `Seq = 5000`) for server-to-client traffic.
-3. **`ACK` (Client → Server):** Client acknowledges the server's `SYN`. Both sides now allocate their active **Socket File Descriptor** keyed by `(10.0.0.1, 5555, 10.0.0.2, 22)` and are ready to exchange data.
+2. **`SYN-ACK` (Server → Client):** Server acknowledges the client's `SYN` (`Ack = 1001`) and sends its own initial sequence number (e.g., `Seq = 5000`) for server-to-client traffic.
+3. **`ACK` (Client → Server):** Client acknowledges the server's `SYN` (`Ack = 5001`). The connection keyed by `(10.0.0.1, 5555, 10.0.0.2, 22)` is now **`ESTABLISHED`** on both sides and ready to exchange data. (The client created its socket before sending the `SYN`; the server application gets a **Socket File Descriptor** for this connection when it calls `accept()`.)
+
+Real initial sequence numbers are randomized (to make blind spoofing harder); `1000` and `5000` are just easy examples. A `SYN` uses up one sequence number, which is why the `ACK` is `+1`.
 
 > [!note] Latency cost of reliability
 > Every brand-new TCP connection pays at least **1 full Round-Trip Time (RTT)** for the 3-way handshake before sending a single byte of application payload (and TLS adds even more round trips unless cached/resumed).
@@ -133,6 +135,16 @@ Sending one segment and blocking until its `ACK` returns would waste huge amount
   - Client sees `2` acknowledged while `3` remains unacknowledged (or times out), and **retransmits `Seq 3`**.
   - Once `Seq 3` arrives, Server replies with **`ACK 3`**.
 
+> [!note] The numbering above is simplified
+> Real TCP numbers **bytes**, not segments, and the ACK number is the **next byte expected**. If bytes `1–100` arrived, the reply is `ACK 101`.
+
+**How the sender detects loss:**
+- **Retransmission Timeout (RTO):** No ACK arrives in time, so the segment is sent again.
+- **Fast Retransmit:** Three duplicate ACKs (for example, later segments keep arriving but one in the middle is missing) trigger a resend without waiting for the timer.
+- **SACK (Selective Acknowledgment):** An option that lets the receiver say which later blocks it already has, so only the missing ones are resent.
+
+**Congestion Control in short:** the sender keeps a **congestion window (`CWND`)**. It starts small and grows quickly (**slow start**), then grows gradually (**congestion avoidance**), and shrinks when loss or ECN signals congestion. The amount of unacknowledged data in flight is limited to the smaller of `CWND` and the receiver's advertised window.
+
 ---
 
 ## 6. Closing a Connection — 4-Way Handshake & `TIME_WAIT`
@@ -145,12 +157,12 @@ Because TCP is bidirectional, **each direction closes independently** using a **
 1. **Client sends `FIN`:** Signals it has finished sending data. Server checks its 4-tuple table first so random peers cannot close someone else's socket.
 2. **Server sends `ACK`:** Confirms receipt of the client's `FIN`.
 3. **Server sends `FIN`:** Once the server finishes its own pending writes, it sends its own `FIN`.
-4. **Client sends `ACK`:** Server immediately frees its socket FD.
+4. **Client sends `ACK`:** The server's side of the connection is now fully `CLOSED`, so its kernel can free the connection state right away (the socket FD itself is released when the application calls `close()`).
 
 ### Why `TIME_WAIT` Matters
-Notice in Figure 2 that the **initiator** (the side that sent the first `FIN`) does **not** destroy its socket immediately after sending the final `ACK` — it enters **`TIME_WAIT`** (typically lasting `2 × MSL`, often up to ~4 minutes depending on OS tuning).
+Notice in Figure 2 that the **initiator** (the side that sent the first `FIN`) does **not** destroy its socket immediately after sending the final `ACK` — it enters **`TIME_WAIT`** (typically lasting `2 × MSL`, often up to ~4 minutes depending on OS tuning; Linux uses a fixed 60 seconds).
 
-- **Purpose:** Prevents delayed/retransmitted segments still floating on the network from the old connection from accidentally arriving after a new connection reuses the exact same 4-tuple and corrupting the new session.
+- **Purpose:** Prevents delayed/retransmitted segments still floating on the network from the old connection from accidentally arriving after a new connection reuses the exact same 4-tuple and corrupting the new session. It also lets the initiator re-send the final `ACK` if that `ACK` was lost and the peer sends its `FIN` again.
 - **Backend symptom:** Running `netstat` / `ss` on a proxy or client that opens and closes thousands of short-lived connections reveals thousands of sockets sitting in `TIME_WAIT` — which is why connection pooling (`keep-alive`) is critical.
 - **Spoofed `FIN`/`RST` risk:** If an attacker discovers an active 4-tuple (and sequence window) and can spoof the Source IP, they can attempt to inject forged `FIN` or `RST` packets to tear down connections.
 
@@ -169,7 +181,7 @@ A TCP segment sits directly inside the payload of an IP packet (`Protocol = 6`):
 - **Sequence Number (`32 bits`):** Tracks byte/segment position in the stream ($2^{32} \approx 4.29\text{ billion}$ values before wrapping around to `0` — conceptually the same 32-bit wraparound challenge PostgreSQL faces with transaction IDs).
 - **Acknowledgment Number (`32 bits`):** Next sequence number expected from the peer. It has its own dedicated field (separate from Sequence Number) so an endpoint can **piggyback** an ACK while simultaneously transmitting its own outbound data.
 - **Data Offset / Header Length (`4 bits`):** Specifies where the TCP header ends (5 words = 20 bytes default, up to 15 words = 60 bytes with options).
-- **Control Flags (`9 bits`):**
+- **Control Flags (`8 bits` in [RFC 9293](https://www.rfc-editor.org/rfc/rfc9293); older descriptions count 9 by including `NS`):**
   - `SYN` — synchronize sequence numbers (start connection)
   - `ACK` — acknowledgment number is valid
   - `FIN` — sender finished sending data (graceful close)
@@ -178,8 +190,8 @@ A TCP segment sits directly inside the payload of an IP packet (`Protocol = 6`):
   - `URG` — marks Urgent Pointer field as active (rarely used today)
   - `ECE` (ECN-Echo) — receiver echoes router congestion warning back to sender
   - `CWR` (Congestion Window Reduced) — sender confirms it shrank its congestion window after `ECE`
-  - `NS` — ECN-nonce concealment protection
-- **Window Size (`16 bits`):** Advertises how many bytes the receiver's buffer can currently accept (**Flow Control**). Base maximum is $2^{16} = 65,535$ bytes (~64 KB), expandable up to ~1 GB via the TCP **Window Scale** option.
+  - `NS` — ECN-nonce concealment protection (experimental, now historic)
+- **Window Size (`16 bits`):** Advertises how many bytes the receiver's buffer can currently accept (**Flow Control**). Base maximum is $2^{16} - 1 = 65,535$ bytes (~64 KB), expandable up to ~1 GB via the TCP **Window Scale** option (agreed during the handshake).
 - **Checksum (`16 bits`) & Urgent Pointer (`16 bits`) + Options:** Integrity verification across header + payload + IP pseudo-header, plus optional extensions (MSS, Window Scale, SACK, Timestamps).
 
 ### Maximum Segment Size (MSS) & MTU Math
@@ -193,7 +205,8 @@ Standard Ethernet MTU      :  1,500 bytes
 Standard MSS Payload       :  1,460 bytes
 ```
 
-- Common fallback minimum MSS is `512` / `536` bytes on constrained paths, and `1,460` bytes on standard `1500`-MTU networks.
+- Each side announces its MSS in the handshake. If none is announced, the default is `536` bytes for IPv4 (`1,220` for IPv6); on standard `1500`-MTU networks it is normally `1,460` bytes (IPv4).
+- TCP options use part of that space: with **Timestamps** enabled (common on Linux), each segment carries `1,448` bytes of data.
 - In cloud datacenters supporting **Jumbo Frames** (e.g., `9,000`-byte MTU), MSS can scale much higher to reduce per-packet header and interrupt overhead.
 
 ---
@@ -227,6 +240,7 @@ server.listen(8800, "127.0.0.1", () => {
 ```
 
 - **Small writes & Nagle's Algorithm:** Multiple small `socket.write()` calls may be coalesced by the kernel (Nagle's Algorithm) until prior data is acknowledged or a full MSS segment fills, unless `socket.setNoDelay(true)` is enabled.
+- **Running it:** save as `server.mjs` (so `import` works) and run `node server.mjs`.
 - **Built-in multi-client isolation:** Opening two terminal sessions creates two distinct JavaScript closures and two separate kernel sockets (e.g., client ports `64409` and `64428`) staying alive concurrently.
 
 ### 8.2 Low-Level: C (`SOCK_STREAM`, `listen`, `backlog`, `accept`)
@@ -279,6 +293,8 @@ int main(void) {
 ### Why `listen()` Backlog & `accept()` Speed Matter in Backends / Proxies
 - **`listen(sockfd, backlog)`:** The OS kernel itself completes incoming 3-way handshakes and places ready connections in an **accept queue** of size `backlog` (`5` in the example).
 - **Full accept queue:** If your application takes too long to call `accept()`, the queue fills up and new clients fail to complete handshakes or time out.
+- **Kernel limits:** On Linux the requested `backlog` is silently capped by `net.core.somaxconn`. Half-open handshakes (only `SYN` received) are tracked separately in the **SYN queue**.
+- **One client only:** The C example calls `accept()` once, sends `Hello`, and exits. A real server calls `accept()` in a loop.
 - **`accept()` returns a NEW socket FD:** Unlike UDP (where one socket reads everyone's datagrams), TCP's `accept()` pops one client connection off the queue and gives you a dedicated `newsock` FD for that client.
 - **How proxies scale `accept()`:** High-concurrency proxies and servers often dedicate a main thread (or event loop) solely to calling `accept()` as fast as possible and dispatching each returned `newsock` FD to worker threads/pools.
 
@@ -322,7 +338,7 @@ nc 127.0.0.1 8801
 - **3-Way Handshake (`SYN` / `SYN-ACK` / `ACK`):** Connection setup that exchanges initial sequence numbers for both directions.
 - **4-Way Teardown (`FIN` / `ACK`):** Independent graceful closure of each half of a bidirectional TCP connection.
 - **`TIME_WAIT`:** Post-close waiting state on the initiator side to catch lingering in-flight packets before freeing the 4-tuple.
-- **Cumulative `ACK`:** A single `ACK N` confirming receipt of segment `N` and all prior bytes/segments.
+- **Cumulative `ACK`:** A single `ACK N` confirming receipt of all data before byte `N` (in the simplified segment numbering of §5, segment `N` and everything before it).
 - **MSS (Maximum Segment Size):** Largest TCP payload (`1,460B` standard) that fits inside one unfragmented IP packet on a standard `1,500B` MTU link.
 - **Window Size:** 16-bit header field (scalable via TCP Options) advertising receiver buffer availability for flow control.
 - **Accept Queue (`backlog`):** Kernel queue holding handshaked TCP connections waiting for the application to call `accept()`.
