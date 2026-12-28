@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Backend-engineering/5 backend execuation pattern/1-Processes-and-Threads/Backend Execution Patterns — Part 1.md",
+                "file": "How-to-Build-Your-Own-LLM/Open-Models-and-LLMs-Technical-Guide/1.Open-Models-and-LLMs-Technical-Guide.md",
                 "mode": "preview",
                 "source": true,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Backend Execution Patterns — Part 1"
+              "title": "1.Open-Models-and-LLMs-Technical-Guide"
             }
           },
           {
@@ -218,6 +218,7 @@
   },
   "active": "cac8bfdcc4b32f7f",
   "lastOpenFiles": [
+    "Backend-engineering/5 backend execuation pattern/1-Processes-and-Threads/Backend Execution Patterns — Part 1.md",
     "Backend-engineering/4 Many ways of HTTPS/1.Many-Ways-of-HTTPS.md",
     "Backend-engineering/3-Protocol/8-HTTP-Protocol/8-HTTP-Protocol.md",
     "Backend-engineering/3-Protocol/7-WebSockets-Protocol/7-WebSockets-Protocol.md",
@@ -261,7 +262,6 @@
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/tests/test_tokenizer.py",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/minitokenizer/__init__.py",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/minitokenizer/regex_tokenizer.py",
-    "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/2-How-to-Build-Your-Own-Tokenizer/code/README.md",
     "How-to-Build-Your-Own-LLM/Lecture 8 - Byte Pair Encoding (BPE)/1-BPE-and-Tiktoken/code/tiktoken-repo/perf.svg",
     "Database(CMU-lecture-wise)/CMU Intro to Database Systems/img/fig3-clock-policy.jpg",
     "Untitled.canvas",
