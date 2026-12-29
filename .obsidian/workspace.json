@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "How-to-Build-Your-Own-LLM/Open-Models-and-LLMs-Technical-Guide/1.Open-Models-and-LLMs-Technical-Guide.md",
+                "file": "Backend-engineering/2-Communication-patterns/2-Async-and-Sync-Execution/1.Async-Sync-Execution.md",
                 "mode": "preview",
                 "source": true,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "1.Open-Models-and-LLMs-Technical-Guide"
+              "title": "1.Async-Sync-Execution"
             }
           }
         ]
@@ -201,8 +201,8 @@
   },
   "active": "cac8bfdcc4b32f7f",
   "lastOpenFiles": [
-    "file:/home/neel/daydreamsoft-blog-audit.md",
     "How-to-Build-Your-Own-LLM/Open-Models-and-LLMs-Technical-Guide/1.Open-Models-and-LLMs-Technical-Guide.md",
+    "file:/home/neel/daydreamsoft-blog-audit.md",
     "Backend-engineering/5 backend execuation pattern/1-Processes-and-Threads/Backend Execution Patterns — Part 1.md",
     "Backend-engineering/4 Many ways of HTTPS/1.Many-Ways-of-HTTPS.md",
     "Backend-engineering/3-Protocol/8-HTTP-Protocol/8-HTTP-Protocol.md",
