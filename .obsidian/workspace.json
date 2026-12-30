@@ -11,14 +11,17 @@
             "id": "cac8bfdcc4b32f7f",
             "type": "leaf",
             "state": {
-              "type": "pdf",
+              "type": "markdown",
               "state": {
-                "file": "AI-BOOKS/99-UNSORTED-AND-NEEDS-VERIFICATION/BROKEN - Dive into Deep Learning (saved 404 page, not a PDF).pdf",
-                "page": 1,
-                "zoom": 1
+                "file": "AI-BOOKS/00-START-HERE/MASTER-BOOK-INDEX.md",
+                "mode": "preview",
+                "source": true,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
               },
-              "icon": "lucide-file-text",
-              "title": "BROKEN - Dive into Deep Learning (saved 404 page, not a PDF)"
+              "icon": "lucide-file",
+              "title": "MASTER-BOOK-INDEX"
             }
           }
         ]
@@ -198,9 +201,11 @@
   },
   "active": "cac8bfdcc4b32f7f",
   "lastOpenFiles": [
+    "AI-BOOKS/00-START-HERE/BOOK-INVENTORY.md",
+    "AI-BOOKS/00-START-HERE/Book-Catalogue/AI Agents in Action.md",
+    "AI-BOOKS/99-UNSORTED-AND-NEEDS-VERIFICATION/BROKEN - Dive into Deep Learning (saved 404 page, not a PDF).pdf",
     "How-to-Build-Your-Own-LLM/LLM-From-Scratch-Series/Book(Build a Large Language Model)/_OceanofPDF.com_Build_a_Large_Language_Model_From_Scratch_-_Sebastian_Raschka.pdf",
     "AI-BOOKS/00-START-HERE/README.md",
-    "AI-BOOKS/00-START-HERE/BOOK-INVENTORY.md",
     "AI-BOOKS/02-PRETRAINING-AND-DATA-ENGINEERING/README.md",
     "AI-BOOKS/11-RESEARCH-PAPERS-AND-TECHNICAL-REFERENCES/RESEARCH-PAPERS.md",
     "AI-BOOKS/00-START-HERE/READING-ROADMAP.md",
@@ -213,7 +218,6 @@
     "AI-BOOKS/00-START-HERE/Book-Catalogue/The LLM Evaluation Guidebook.md",
     "AI-BOOKS/00-START-HERE/Book-Catalogue/Building Applications with AI Agents.md",
     "AI-BOOKS/00-START-HERE/Book-Catalogue/Build an AI Agent (From Scratch).md",
-    "AI-BOOKS/00-START-HERE/Book-Catalogue/AI Agents in Action.md",
     "AI-BOOKS/00-START-HERE/Book-Catalogue/Essential GraphRAG.md",
     "AI-BOOKS/00-START-HERE/Book-Catalogue/Information Retrieval - Implementing and Evaluating Search Engines.md",
     "AI-BOOKS/00-START-HERE/Book-Catalogue/Inference Engineering.md",
@@ -224,7 +228,6 @@
     "AI-BOOKS/00-START-HERE/Book-Catalogue/Deep Learning with Python.md",
     "AI-BOOKS/00-START-HERE/Book-Catalogue/Transformers for Natural Language Processing and Computer Vision.md",
     "AI-BOOKS/00-START-HERE/Book-Catalogue/Natural Language Processing with Transformers.md",
-    "AI-BOOKS/99-UNSORTED-AND-NEEDS-VERIFICATION/BROKEN - Dive into Deep Learning (saved 404 page, not a PDF).pdf",
     "AI-BOOKS/10-ADVANCED-MATHEMATICS-AND-ML-THEORY/Understanding Deep Learning - Application in Rare Event Prediction - Chitta Ranjan (1st, 2020).pdf",
     "AI-BOOKS/09-ML-INFRASTRUCTURE-AND-DISTRIBUTED-SYSTEMS/Distributed Machine Learning Patterns - Yuan Tang (MEAP V05, 2022).pdf",
     "AI-BOOKS/09-ML-INFRASTRUCTURE-AND-DISTRIBUTED-SYSTEMS/Designing Machine Learning Systems - Chip Huyen (1st, 2022).pdf",
@@ -233,7 +236,6 @@
     "AI-BOOKS/07-AGENTS-AND-AGENTIC-SYSTEMS/Building Applications with AI Agents - Michael Albada (Early Release, 2025).pdf",
     "AI-BOOKS/07-AGENTS-AND-AGENTIC-SYSTEMS/Build an AI Agent (From Scratch) - Jungjun Hur et al (MEAP version 3, 2026).pdf",
     "AI-BOOKS/07-AGENTS-AND-AGENTIC-SYSTEMS/AI Agents in Action - Micheal Lanham (2nd, 2026).pdf",
-    "AI-BOOKS/06-RAG-AND-INFORMATION-RETRIEVAL/Essential GraphRAG - Tomaz Bratanic et al (MEAP v4, 2025).pdf",
     "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/08_rlhf_and_llm_ecosystem_summary.png",
     "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/07_alphago_parallel_and_search.png",
     "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/06_reinforcement_learning_and_deepseek_r1.png",
