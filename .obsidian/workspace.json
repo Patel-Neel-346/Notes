@@ -13,14 +13,14 @@
             "state": {
               "type": "pdf",
               "state": {
-                "file": "AI-BOOKS/06-RAG-AND-INFORMATION-RETRIEVAL/Information Retrieval - Implementing and Evaluating Search Engines - Stefan Buttcher et al (1st, 2010).pdf",
+                "file": "AI-BOOKS/07-AGENTS-AND-AGENTIC-SYSTEMS/AI Agents in Action - Micheal Lanham (2nd, 2026).pdf",
                 "page": 1,
-                "left": 42,
-                "top": 568,
-                "zoom": 1.4958079268292686
+                "left": -14,
+                "top": 796,
+                "zoom": 1.1544117647058822
               },
               "icon": "lucide-file-text",
-              "title": "Information Retrieval - Implementing and Evaluating Search Engines - Stefan Buttcher et al (1st, 2010)"
+              "title": "AI Agents in Action - Micheal Lanham (2nd, 2026)"
             }
           }
         ]
@@ -200,6 +200,7 @@
   },
   "active": "cac8bfdcc4b32f7f",
   "lastOpenFiles": [
+    "AI-BOOKS/06-RAG-AND-INFORMATION-RETRIEVAL/Information Retrieval - Implementing and Evaluating Search Engines - Stefan Buttcher et al (1st, 2010).pdf",
     "AI-BOOKS/06-RAG-AND-INFORMATION-RETRIEVAL/Essential GraphRAG - Tomaz Bratanic et al (MEAP v4, 2025).pdf",
     "AI-BOOKS/05-INFERENCE-AND-GPU-OPTIMIZATION/Inference Engineering - Philip Kiely (1st, 2026).pdf",
     "AI-BOOKS/05-INFERENCE-AND-GPU-OPTIMIZATION/Hands-On LLM Serving and Optimization - Chi Wang et al (Early Release, 2025).pdf",
@@ -211,7 +212,6 @@
     "AI-BOOKS/01-LLM-FUNDAMENTALS-AND-ARCHITECTURES/Natural Language Processing with Transformers - Lewis Tunstall et al (1st, 2022).pdf",
     "AI-BOOKS/01-LLM-FUNDAMENTALS-AND-ARCHITECTURES/Hands-On Large Language Models - Jay Alammar et al (1st, 2024).pdf",
     "AI-BOOKS/01-LLM-FUNDAMENTALS-AND-ARCHITECTURES/Build a Large Language Model (From Scratch) - Sebastian Raschka (1st, 2025).pdf",
-    "AI-BOOKS/01-LLM-FUNDAMENTALS-AND-ARCHITECTURES/Deep Learning with Python - Francois Chollet (1st, 2018).pdf",
     "AI-BOOKS/00-START-HERE/TOPIC-TO-BOOK-MAPPING.md",
     "AI-BOOKS/00-START-HERE/README.md",
     "AI-BOOKS/00-START-HERE/Book-Catalogue/Deep Learning with PyTorch.md",
