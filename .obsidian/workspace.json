@@ -13,14 +13,14 @@
             "state": {
               "type": "pdf",
               "state": {
-                "file": "AI-BOOKS/07-AGENTS-AND-AGENTIC-SYSTEMS/AI Agents in Action - Micheal Lanham (2nd, 2026).pdf",
-                "page": 1,
-                "left": -14,
-                "top": 796,
-                "zoom": 1.1544117647058822
+                "file": "AI-BOOKS/01-LLM-FUNDAMENTALS-AND-ARCHITECTURES/Deep Learning with Python - Francois Chollet (1st, 2018).pdf",
+                "page": 3,
+                "left": -13,
+                "top": 729,
+                "zoom": 1.1874748680566674
               },
               "icon": "lucide-file-text",
-              "title": "AI Agents in Action - Micheal Lanham (2nd, 2026)"
+              "title": "Deep Learning with Python - Francois Chollet (1st, 2018)"
             }
           }
         ]
@@ -200,6 +200,14 @@
   },
   "active": "cac8bfdcc4b32f7f",
   "lastOpenFiles": [
+    "AI-BOOKS/01-LLM-FUNDAMENTALS-AND-ARCHITECTURES/Build a Large Language Model (From Scratch) - Sebastian Raschka (1st, 2025).pdf",
+    "AI-BOOKS/00-START-HERE/BOOK-INVENTORY.md",
+    "AI-BOOKS/02-PRETRAINING-AND-DATA-ENGINEERING/Fundamentals of Data Engineering.pdf",
+    "AI-BOOKS/00-START-HERE/TOPIC-TO-BOOK-MAPPING.md",
+    "AI-BOOKS/00-START-HERE/READING-ROADMAP.md",
+    "AI-BOOKS/00-START-HERE/README.md",
+    "AI-BOOKS/00-START-HERE/MASTER-BOOK-INDEX.md",
+    "AI-BOOKS/07-AGENTS-AND-AGENTIC-SYSTEMS/AI Agents in Action - Micheal Lanham (2nd, 2026).pdf",
     "AI-BOOKS/06-RAG-AND-INFORMATION-RETRIEVAL/Information Retrieval - Implementing and Evaluating Search Engines - Stefan Buttcher et al (1st, 2010).pdf",
     "AI-BOOKS/06-RAG-AND-INFORMATION-RETRIEVAL/Essential GraphRAG - Tomaz Bratanic et al (MEAP v4, 2025).pdf",
     "AI-BOOKS/05-INFERENCE-AND-GPU-OPTIMIZATION/Inference Engineering - Philip Kiely (1st, 2026).pdf",
@@ -209,17 +217,9 @@
     "AI-BOOKS/03-POST-TRAINING-AND-REINFORCEMENT-LEARNING/The RLHF Book (Reinforcement Learning from Human Feedback) - Nathan Lambert (MEAP version 2, 2026).pdf",
     "AI-BOOKS/02-PRETRAINING-AND-DATA-ENGINEERING/README.md",
     "AI-BOOKS/01-LLM-FUNDAMENTALS-AND-ARCHITECTURES/Transformers for Natural Language Processing and Computer Vision - Denis Rothman (3rd, 2024).pdf",
-    "AI-BOOKS/01-LLM-FUNDAMENTALS-AND-ARCHITECTURES/Natural Language Processing with Transformers - Lewis Tunstall et al (1st, 2022).pdf",
-    "AI-BOOKS/01-LLM-FUNDAMENTALS-AND-ARCHITECTURES/Hands-On Large Language Models - Jay Alammar et al (1st, 2024).pdf",
-    "AI-BOOKS/01-LLM-FUNDAMENTALS-AND-ARCHITECTURES/Build a Large Language Model (From Scratch) - Sebastian Raschka (1st, 2025).pdf",
-    "AI-BOOKS/00-START-HERE/TOPIC-TO-BOOK-MAPPING.md",
-    "AI-BOOKS/00-START-HERE/README.md",
     "AI-BOOKS/00-START-HERE/Book-Catalogue/Deep Learning with PyTorch.md",
-    "AI-BOOKS/00-START-HERE/MASTER-BOOK-INDEX.md",
-    "AI-BOOKS/00-START-HERE/BOOK-INVENTORY.md",
     "AI-BOOKS/00-START-HERE/Book-Catalogue/AI Agents in Action.md",
     "AI-BOOKS/11-RESEARCH-PAPERS-AND-TECHNICAL-REFERENCES/RESEARCH-PAPERS.md",
-    "AI-BOOKS/00-START-HERE/READING-ROADMAP.md",
     "AI-BOOKS/00-START-HERE/Book-Catalogue/Understanding Deep Learning - Application in Rare Event Prediction.md",
     "AI-BOOKS/00-START-HERE/Book-Catalogue/Distributed Machine Learning Patterns.md",
     "AI-BOOKS/00-START-HERE/Book-Catalogue/Designing Machine Learning Systems.md",
