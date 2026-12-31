@@ -14,10 +14,10 @@
               "type": "pdf",
               "state": {
                 "file": "AI-BOOKS/01-LLM-FUNDAMENTALS-AND-ARCHITECTURES/Build a Large Language Model (From Scratch) - Sebastian Raschka (1st, 2025).pdf",
-                "page": 1,
-                "left": -12,
-                "top": 670,
-                "zoom": 1.3305084745762712
+                "page": 14,
+                "left": -11,
+                "top": 507,
+                "zoom": 1.3502824858757063
               },
               "icon": "lucide-file-text",
               "title": "Build a Large Language Model (From Scratch) - Sebastian Raschka (1st, 2025)"
@@ -82,7 +82,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 372
+    "width": 218
   },
   "right": {
     "id": "a93dce0b73208406",
