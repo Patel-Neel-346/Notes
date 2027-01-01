@@ -4,23 +4,17 @@
     "type": "split",
     "children": [
       {
-        "id": "199fae3c7ef893dd",
+        "id": "a34a37dcee559e2f",
         "type": "tabs",
         "children": [
           {
-            "id": "cac8bfdcc4b32f7f",
+            "id": "bc280bc8f6f3ba32",
             "type": "leaf",
             "state": {
-              "type": "pdf",
-              "state": {
-                "file": "AI-BOOKS/01-LLM-FUNDAMENTALS-AND-ARCHITECTURES/Build a Large Language Model (From Scratch) - Sebastian Raschka (1st, 2025).pdf",
-                "page": 14,
-                "left": -11,
-                "top": 507,
-                "zoom": 1.3502824858757063
-              },
-              "icon": "lucide-file-text",
-              "title": "Build a Large Language Model (From Scratch) - Sebastian Raschka (1st, 2025)"
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "New tab"
             }
           }
         ]
@@ -82,7 +76,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 218
+    "width": 569
   },
   "right": {
     "id": "a93dce0b73208406",
@@ -198,8 +192,11 @@
       "obsidian-shellcommands:Shell commands: Custom variables": false
     }
   },
-  "active": "cac8bfdcc4b32f7f",
+  "active": "bc280bc8f6f3ba32",
   "lastOpenFiles": [
+    "How-to-Build-Your-Own-LLM/AI-Agents-and-Roadmaps/3-Company-AI-Agent-8-Phase-Blueprint/Company-AI-Agent-8-Phase-Blueprint.md",
+    "How-to-Build-Your-Own-LLM/Open-Models-and-LLMs-Technical-Guide/1.Open-Models-and-LLMs-Technical-Guide.md",
+    "AI-BOOKS/01-LLM-FUNDAMENTALS-AND-ARCHITECTURES/Build a Large Language Model (From Scratch) - Sebastian Raschka (1st, 2025).pdf",
     "AI-BOOKS/11-RESEARCH-PAPERS-AND-TECHNICAL-REFERENCES/RESEARCH-PAPERS.md",
     "AI-BOOKS/99-UNSORTED-AND-NEEDS-VERIFICATION/BROKEN - Dive into Deep Learning (saved 404 page, not a PDF).pdf",
     "AI-BOOKS/10-ADVANCED-MATHEMATICS-AND-ML-THEORY/Understanding Deep Learning - Application in Rare Event Prediction - Chitta Ranjan (1st, 2020).pdf",
@@ -210,7 +207,6 @@
     "AI-BOOKS/07-AGENTS-AND-AGENTIC-SYSTEMS/Building Applications with AI Agents - Michael Albada (Early Release, 2025).pdf",
     "AI-BOOKS/07-AGENTS-AND-AGENTIC-SYSTEMS/Build an AI Agent (From Scratch) - Jungjun Hur et al (MEAP version 3, 2026).pdf",
     "AI-BOOKS/07-AGENTS-AND-AGENTIC-SYSTEMS/AI Agents in Action - Micheal Lanham (2nd, 2026).pdf",
-    "AI-BOOKS/06-RAG-AND-INFORMATION-RETRIEVAL/Information Retrieval - Implementing and Evaluating Search Engines - Stefan Buttcher et al (1st, 2010).pdf",
     "AI-BOOKS/00-START-HERE/BOOK-INVENTORY.md",
     "AI-BOOKS/00-START-HERE/TOPIC-TO-BOOK-MAPPING.md",
     "AI-BOOKS/00-START-HERE/READING-ROADMAP.md",
@@ -234,7 +230,6 @@
     "AI-BOOKS/00-START-HERE/Book-Catalogue/The RLHF Book (Reinforcement Learning from Human Feedback).md",
     "AI-BOOKS/00-START-HERE/Book-Catalogue/Deep Learning with Python.md",
     "AI-BOOKS/00-START-HERE/Book-Catalogue/Transformers for Natural Language Processing and Computer Vision.md",
-    "AI-BOOKS/00-START-HERE/Book-Catalogue/Natural Language Processing with Transformers.md",
     "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/08_rlhf_and_llm_ecosystem_summary.png",
     "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/07_alphago_parallel_and_search.png",
     "How-to-Build-Your-Own-LLM/Andrej Karpathy/Deep Dive into LLMs like ChatGPT/images/06_reinforcement_learning_and_deepseek_r1.png",
