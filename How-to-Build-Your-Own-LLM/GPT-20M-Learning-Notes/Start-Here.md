@@ -30,26 +30,52 @@ text -> tokens -> token IDs -> windows -> batch -> vectors -> attention -> ... -
 **Embeddings/**: numbers to vectors
 - [[Embeddings]]
 
-**Attention/**: learning now, not coded yet
+**Attention/**: tokens share information
 1. [[Why-Attention]]
 2. [[Query-Key-Value]]
 3. [[Attention-Worked-Example]]
 
+**Positional-Encoding/**: word order
+- [[Positional-Encoding]]
+
+**Multi-Head-Attention/**
+- [[Multi-Head-Attention]]
+
+**Transformer-Block/**
+1. [[Layer-Norm-and-Feed-Forward]]
+2. [[Transformer-Block]]
+
+**Full-Model/**
+- [[GPT-Architecture]]
+
+**Training/**
+1. [[Loss-and-Optimizer]]
+2. [[Running-a-Training]]
+
+**Generation/** and **Evaluation/**
+- [[Text-Generation]]
+- [[Evaluation]]
+
+**Papers/**
+- [[Core-Papers]]
+- [[Training-and-Data-Papers]]
+
 **Project/**: how the code is organised
 - [[Project-and-Testing]]
 
-**Reference/**: look things up and test myself
+**Reference/**
 - [[Vocabulary]]
 - [[Self-Check]]
+- [[Modern-Topics]]
 
-## Progress
+## Progress (code)
 
-- [x] Tokenizer
-- [x] Dataset (sequence, window, batch)
-- [x] Token and positional embeddings
-- [ ] Self-attention (next)
-- [ ] Causal and multi-head attention
-- [ ] Transformer block
-- [ ] Full model
-- [ ] Training
-- [ ] Text generation
+- [x] Tokenizer, dataset, embeddings
+- [x] Self, causal and multi-head attention
+- [x] Transformer block and full model
+- [x] Training, generation and evaluation code
+- [ ] Trial run on Colab
+- [ ] Full pretraining
+- [ ] Instruction fine-tuning
+
+Repo: [Patel-Neel-346/GPT](https://github.com/Patel-Neel-346/GPT/tree/feat/final-model)

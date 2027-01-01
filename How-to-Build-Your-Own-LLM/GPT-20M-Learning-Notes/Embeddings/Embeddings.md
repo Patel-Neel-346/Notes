@@ -63,8 +63,8 @@ result             (batch, tokens, D)   (2, 4, 4)
 During training, randomly set some values to zero so the model does not depend
 too much on any one of them. Turned off when using the model.
 
-## In my code
+## In our code
 
-`src/gpt20m/embeddings/embeddings.py`
+Repo: [Patel-Neel-346/GPT](https://github.com/Patel-Neel-346/GPT), branch `feat/final-model`
 
-`TokenEmbedding`, `PositionalEmbedding`, and `GPTInputEmbedding` (adds both).
+- [`src/gpt20m/embeddings/embeddings.py`](https://github.com/Patel-Neel-346/GPT/blob/feat/final-model/GPT-20M/src/gpt20m/embeddings/embeddings.py): the three embedding classes

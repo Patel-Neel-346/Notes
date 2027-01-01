@@ -4,6 +4,9 @@ tags: [llm, gpt-20m, attention, qkv]
 
 # Query, Key, Value, Softmax
 
+> [!info] Source blog
+> [What is the Self-Attention Mechanism in Transformers?](https://medium.com/%40paramahuja04/what-is-the-self-attention-mechanism-in-transformers-4205070d719d) by Param.dev.
+
 ## Why three vectors?
 
 Using the embedding directly has nothing to learn. So each token is multiplied
@@ -65,3 +68,9 @@ vector for the sentence. The last token's output is used to guess the next
 token.
 
 Next: [[Attention-Worked-Example]]
+
+## In our code
+
+Repo: [Patel-Neel-346/GPT](https://github.com/Patel-Neel-346/GPT), branch `feat/final-model`
+
+- [`src/gpt20m/attention/self_attention.py`](https://github.com/Patel-Neel-346/GPT/blob/feat/final-model/GPT-20M/src/gpt20m/attention/self_attention.py): Q, K, V and softmax

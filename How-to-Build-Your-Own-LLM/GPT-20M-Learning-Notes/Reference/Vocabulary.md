@@ -55,7 +55,7 @@ tags: [llm, gpt-20m, glossary]
 | Query, Key, Value | Looking for, offering, passing on |
 | Softmax | Turns scores into weights that add up to 1 |
 
-## Coming later
+## Model and training
 
 | Word | Simple meaning |
 | --- | --- |
@@ -64,3 +64,11 @@ tags: [llm, gpt-20m, glossary]
 | Loss | How wrong the guess was |
 | Optimizer | Applies the changes to parameters |
 | Checkpoint | A saved copy of the model |
+| Logits | Raw scores before softmax |
+| Layer norm | Keeps a vector's values in a steady range |
+| GELU | Smooth activation function |
+| Residual connection | Adds a layer's input to its output |
+| Weight tying | Two layers share one table |
+| Learning rate | Size of each update |
+| Perplexity | e to the power of the loss |
+| Temperature | Controls randomness when generating |

@@ -62,9 +62,9 @@ Notice: **spaces and capital letters change the token.**
 `<|endoftext|>` (ID **50256**) means "this document ends here", so the model
 does not mix two stories together.
 
-## In my code
+## In our code
 
-`src/gpt20m/tokenizer/gpt2_tokenizer.py`
+Repo: [Patel-Neel-346/GPT](https://github.com/Patel-Neel-346/GPT), branch `feat/final-model`
 
-I did not train BPE myself. I use GPT-2's ready-made encoding through the
-`tiktoken` library.
+- [`src/gpt20m/tokenizer/gpt2_tokenizer.py`](https://github.com/Patel-Neel-346/GPT/blob/feat/final-model/GPT-20M/src/gpt20m/tokenizer/gpt2_tokenizer.py): `GPT2Tokenizer`
+- [`tests/unit/test_tokenizer.py`](https://github.com/Patel-Neel-346/GPT/blob/feat/final-model/GPT-20M/tests/unit/test_tokenizer.py): its tests

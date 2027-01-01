@@ -60,9 +60,8 @@ batch_size = 2, context_length = 4
 - **Shuffle**: mix the order of windows each epoch
 - **drop_last**: skip a final batch that is not full
 
-## In my code
+## In our code
 
-`src/gpt20m/data/dataset.py`
+Repo: [Patel-Neel-346/GPT](https://github.com/Patel-Neel-346/GPT), branch `feat/final-model`
 
-- `GPTDataset` cuts the windows
-- `create_dataloader` groups them into batches
+- [`src/gpt20m/data/dataset.py`](https://github.com/Patel-Neel-346/GPT/blob/feat/final-model/GPT-20M/src/gpt20m/data/dataset.py): `GPTDataset`, `create_dataloader`

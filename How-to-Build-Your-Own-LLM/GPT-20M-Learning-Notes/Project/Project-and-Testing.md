@@ -47,3 +47,10 @@ python3 run.py check     # everything, before a commit
 - Do not keep a copy of every window. Store the tokens once and slice when
   needed.
 - Large token files can stay on disk with a NumPy **memmap**.
+
+## In our code
+
+Repo: [Patel-Neel-346/GPT](https://github.com/Patel-Neel-346/GPT), branch `feat/final-model`
+
+- [`docs/overview.md`](https://github.com/Patel-Neel-346/GPT/blob/feat/final-model/GPT-20M/docs/overview.md): the whole project explained
+- [`run.py`](https://github.com/Patel-Neel-346/GPT/blob/feat/final-model/GPT-20M/run.py): the commands

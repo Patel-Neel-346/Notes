@@ -29,3 +29,18 @@ Answer first, then open.
 
 > [!question]- Do embeddings have meaning before training?
 > No. They are random.
+
+> [!question]- Why many heads?
+> Each can learn a different relation.
+
+> [!question]- 256 numbers and 8 heads: head size?
+> 32
+
+> [!question]- What does `x +` do in a block?
+> It is a shortcut, so gradients flow and deep stacks train.
+
+> [!question]- Loss of an untrained model here?
+> About 10.8, the log of 50,257.
+
+> [!question]- What does temperature 0 do?
+> Always takes the most likely token.

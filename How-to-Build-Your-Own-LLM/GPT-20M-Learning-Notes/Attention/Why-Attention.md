@@ -74,3 +74,26 @@ A bigger score means the two vectors point in a more similar direction.
 > softmax. The blog uses the words as if they were the same.
 
 Next: [[Query-Key-Value]]
+
+## Blog corrections, all in one place
+
+| The blog says | Correct |
+| --- | --- |
+| Score and attention weight are the same | Weight = score after softmax |
+| `V = X x W_V` | `V = E x W_V` |
+| `Y = W x E(transposed)` | `Y = W x E` |
+| Softmax of 5.2, 3.8, 1.1 gives 0.7, 0.2, 0.1 | About 0.79, 0.20, 0.01 |
+| `S` is the softmax function | `S` is the weights softmax produces |
+| Context vectors are added into one | Each token keeps its own |
+| Words that sound alike get similar vectors | Words **used** alike do |
+| Embeddings are pre-defined | GPT learns them in training |
+| (not mentioned) | GPT uses a causal mask |
+
+**Also from the blog:** CNN models such as ByteNet and ConvS2S read less
+one-by-one than RNNs, but need more layers to connect far apart words.
+
+## In our code
+
+Repo: [Patel-Neel-346/GPT](https://github.com/Patel-Neel-346/GPT), branch `feat/final-model`
+
+- [`src/gpt20m/attention/self_attention.py`](https://github.com/Patel-Neel-346/GPT/blob/feat/final-model/GPT-20M/src/gpt20m/attention/self_attention.py): `SelfAttention`

@@ -4,6 +4,9 @@ tags: [llm, gpt-20m, attention, example]
 
 # Worked Example
 
+> [!info] Source blog
+> [What is the Self-Attention Mechanism in Transformers?](https://medium.com/%40paramahuja04/what-is-the-self-attention-mechanism-in-transformers-4205070d719d) by Param.dev.
+
 To keep it small, `Q = K = V = E` (no learned matrices).
 
 ```text
@@ -63,7 +66,7 @@ later. The tokens at and after "river" are the ones that can use both.
 
 BERT looks both ways. GPT looks only back.
 
-## Multi-head attention (later)
+## Multi-head attention ([[Multi-Head-Attention]])
 
 Several attentions run side by side, each with its own matrices, so each can
 learn a different kind of relation. Their results are joined.
@@ -88,3 +91,10 @@ Attention by itself ignores order. Order comes from the position vectors
 
 > [!question]- In causal attention, what can the first token see?
 > Only itself.
+
+## In our code
+
+Repo: [Patel-Neel-346/GPT](https://github.com/Patel-Neel-346/GPT), branch `feat/final-model`
+
+- [`tests/unit/test_self_attention.py`](https://github.com/Patel-Neel-346/GPT/blob/feat/final-model/GPT-20M/tests/unit/test_self_attention.py): this exact example as a test
+- [`src/gpt20m/attention/causal_attention.py`](https://github.com/Patel-Neel-346/GPT/blob/feat/final-model/GPT-20M/src/gpt20m/attention/causal_attention.py): the causal mask
